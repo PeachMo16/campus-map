@@ -1,0 +1,29 @@
+/* Seeya campus map: the explanation page for university staff. Plain, readable, printable. */
+:root{--ink:#14213d;--muted:#55647c;--blue:#1b5fd1;--line:#d9e0ea}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f4f6fa;color:var(--ink);font-family:-apple-system,"Helvetica Neue","Segoe UI",sans-serif;font-size:17px;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px;background:#fff;min-height:100vh}
+h1{font-size:30px;line-height:1.2;margin:10px 0 12px}
+h2{font-size:21px;margin:34px 0 8px}
+p{margin:0 0 12px}
+.lead{font-size:19px}
+.tag{display:inline-block;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:0}
+.small{font-size:13.5px;color:var(--muted)}
+.btn{display:inline-block;border:2px solid var(--blue);color:var(--blue);background:#fff;border-radius:12px;padding:9px 14px;font-weight:700;text-decoration:none;margin:0 6px 8px 0}
+.btn.primary{background:var(--blue);color:#fff}
+.btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 12px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600;border-top:0}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 6px}
+.shots figure{margin:0}
+.shots img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block}
+.shots figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+@media (max-width:640px){.shots{grid-template-columns:repeat(2,1fr)}h1{font-size:25px}}
+@media print{html,body{background:#fff}.btn{border-color:#999;color:#000}main{padding:0}}
+.card{border:1.5px solid #c9ced8;border-radius:12px;padding:10px 14px;margin:12px 0;background:#fff}
+#key{font-size:16px;padding:8px 10px;border:1.5px solid #c9ced8;border-radius:10px}
+
+.note{border-left:4px solid #b26a00;background:#fff6e0;padding:10px 14px;border-radius:8px}

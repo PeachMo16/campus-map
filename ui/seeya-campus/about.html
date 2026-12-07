@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Seeya campus map: what it is, for University of Toronto staff (unofficial prototype)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./about.css">
+</head>
+<body>
+<main>
+  <p class="tag">Unofficial prototype · not a University of Toronto page</p>
+  <h1>Seeya: a campus map that answers “Where's my class?”</h1>
+  <p class="lead">A student-built prototype for all three campuses: St. George, Scarborough and Mississauga. It is for the things a newcomer actually needs in the first weeks: finding the classroom on your timetable, somewhere to eat what you feel like, a place to study, what is on, and getting to know the campus on foot. On convocation day it does the same for families: who has to be where by when, what is sold where, where to take the photos. A student types <b>BA 1160</b> or <b>IC 130</b> and gets the building, the likely floor, a walking route with landmarks, and how many minutes it takes. It speaks eight languages and needs no account.</p>
+  <p><a class="btn primary" href="./map.html">Open the map</a> <a class="btn" href="./map.html#chat">Open it with the assistant showing</a> <a class="btn" href="./map.html?campus=utsc">Scarborough campus</a> <a class="btn" href="./map.html?campus=utm">Mississauga campus</a> <a class="btn" href="./index.html">Convocation-day page</a></p>
+  <p class="small">Best on a phone. On a laptop, narrow the window.</p>
+  <p id="static-note" class="note" hidden><b>This copy runs without a server.</b> Search, rooms, routes, the blue dot, the assistant, photos and the walk recorder all run on the phone and work here. The parts that send something in are switched off on this copy and not shown in the map: reports of how a place is, what students know about the inside of a building, walking times from other people, and the counts described below. Map images on this copy come straight from OpenStreetMap's servers, which see which part of the map a browser asks for, as with any web map.</p>
+
+  <div class="shots">
+    <figure><img src="./shots/map-welcome.png" alt="First screen: a grid of eight languages to choose from" loading="lazy"><figcaption>It asks for a language before anything else.</figcaption></figure>
+    <figure><img src="./shots/map-route.png" alt="Map with a walking route to the Bahen Centre and a card saying 10 to 13 minutes" loading="lazy"><figcaption>“BA 1160” becomes a building, a route and a time.</figcaption></figure>
+    <figure><img src="./shots/map-chat.png" alt="A chat panel over the map recommending three places to eat" loading="lazy"><figcaption>The assistant asks what you feel like, then recommends.</figcaption></figure>
+    <figure><img src="./shots/map-card.png" alt="A card for one place with a Directions button" loading="lazy"><figcaption>A recommendation opens as a card with directions.</figcaption></figure>
+    <figure><img src="./shots/map-photo.png" alt="A card for Simcoe Hall with a photograph of the building, its credit line, and a nine-minute walking time" loading="lazy"><figcaption>What the building looks like, shown here in large text and high contrast.</figcaption></figure>
+  </div>
+
+  <h2>Why this exists</h2>
+  <p>ASKme's own page lists the questions new students ask first: <i>Where's my class? How do I find my registrar's office? Where can I get my TCard?</i> The orange booths answer them in late August and early September. A student who arrives in January, or who gets lost in week three, has the campus map and a two-letter code they have never seen. I am a U of T student and I have been that person on this campus.</p>
+
+  <h2>What it does today</h2>
+  <ul>
+    <li><b>Finds a room from a timetable.</b> 134 building codes at St. George and 25 at Scarborough, each matched to a building two ways (see below). The floor comes from the room number by the usual convention, and the page says that it is a convention.</li>
+    <li><b>Knows which rooms are real.</b> The 333 classrooms on the university's own Learning Space Management list are recognised by number and name (“BA 1160: Adel Sedra Auditorium”), and each links straight to the university's page for that room, where its photos, layout and accessibility table are. Nothing from those pages is copied.</li>
+    <li><b>Walks you there.</b> Routes run over 138 km of mapped paths and streets. Each step names what you pass (“past Sidney Smith Hall on your left”), and the phone's own location moves a blue dot along the route. Where the map's paths wander, it shows a range of minutes instead of pretending to one number.</li>
+    <li><b>Records the walk.</b> When someone arrives, the page writes down how long that stretch really took. It stays on their phone; if they agree, the start, the end and the number of seconds are sent in, with nothing about who. Once five people have walked a stretch, the next person sees a real walking time instead of an estimate.</li>
+    <li><b>Says how a place is right now.</b> “Closed”, “long queue”, “under repair”: one tap from anyone standing there, shown with how many people said it and how long ago, and gone again after a few hours.</li>
+    <li><b>Learns the inside of a building from the people who walk it.</b> A student who knows a building fills in what something is, which floor, what it is next to, and whether you reach it on the level, by stairs or by elevator, plus one line: “North door, up one floor, third room on the right.” Nothing is shown until a person has read it on the <a href="./review.html">reviewer's page</a>. This is how the page gets indoor directions without a floor plan, and how a new campus could be added by its own students.</li>
+    <li><b>Shows what the building looks like.</b> 122 buildings carry a photograph from Wikimedia Commons, each with its author and licence beside it. A lost student recognises a building faster than a name.</li>
+    <li><b>Food, study spots and what is on.</b> “I'm hungry” gets a question back and three places that match the taste. “Study” lists the libraries nearest you. “Events” opens the university's own events pages for that campus; the prototype has no events of its own, because those pages publish nothing that says which building an event is in.</li>
+    <li><b>A walk-around loop</b> for visitors and families: the landmarks near where you stand, in walking order, one stop leading to the next.</li>
+    <li><b>One page, three campuses.</b> Scarborough and Mississauga run on the same code, each with its own code table, its own Campus Safety and walk-with-me numbers (Travel Safer at Scarborough, Walk Safe at Mississauga), and its own Registrar and TCard location. A phone standing on another campus is offered that campus's map. Adding a campus was one extract of the open map, one code table and one page of notes.</li>
+    <li><b>Points back to the university.</b> Every building card links to the official campus map, the building's access notices, Learning Space Management and the ASKme FAQ. It is a way in to those pages, not a replacement for them.</li>
+    <li><b>Answers the other two questions.</b> The TCard office (800 Bay Street, 5th floor, and the Exam Centre during the two peak weeks) and a pointer to the registrar list, each with the university page it was read from and the date.</li>
+    <li><b>An assistant, simulated.</b> “I'm hungry” gets a question back (nearest, or a taste?) and then three places. Nothing is generated: every answer is looked up, and each one can show how it was found.</li>
+    <li><b>Someone who feels unsafe gets a phone number, not a chat.</b> Typing “someone is following me” in any of the languages shows Campus Safety's urgent line and TravelSafer at once.</li>
+    <li><b>Eight languages.</b> English and Simplified Chinese were written with the page. French, Traditional Chinese, Hindi, Punjabi, Korean and Japanese are machine drafts, labelled as drafts on screen, waiting for a native reader. A visitor can also tap a language that is missing, and the page counts the request.</li>
+    <li><b>Built to be read.</b> Large text, high contrast, directions read aloud by the phone, and a setting that avoids the steps marked on the map (and says when it cannot).</li>
+    <li><b>Convocation day</b> has its own page: who has to be where by when, and a meeting point agreed before the ceremony.</li>
+  </ul>
+
+  <h2>Where every fact comes from</h2>
+  <table>
+    <tr><th>What</th><th>Source</th><th>How far it has been checked</th></tr>
+    <tr><td>Building codes and names, St. George</td><td>The university's printed St. George campus map, 2019-20 (public PDF)</td><td>121 of 147 codes: the name in the map's own list is the name of the building the code is printed on. The rest are shown with what is missing, or not shown.</td></tr>
+    <tr><td>Building codes and names, Scarborough</td><td>The UTSC campus map, June 2025 (public PDF)</td><td>40 of the 69 entries in its directory are buildings found on the open map by name, each confirmed by where its code is printed (fit through 38 points, about 14 m). The other 29 are lots, fields, gardens and rooms inside other buildings.</td></tr>
+    <tr><td>Building codes and names, Mississauga</td><td>The UTM campus map (version 052926, public PDF) and the UTM facilities building list</td><td>That map is drawn at an angle and says “not to scale”, so positions confirm less: 18 codes agree by name and position, 6 by name only and are labelled so, 8 could not be placed and are not shown.</td></tr>
+    <tr><td>Photographs of buildings</td><td>Wikimedia Commons, through the Wikidata item the open map links each building to</td><td>Only freely licensed images (CC BY, CC BY-SA, CC0, public domain), credited on the card. Two were dropped because they showed a different building; a few are interiors or old postcards of the right one.</td></tr>
+    <tr><td>Which classrooms exist, and their names</td><td>Learning Space Management (lsm.utoronto.ca), public</td><td>40 buildings, 333 rooms, read on 7 December 2026: number and name only. Photos, layouts and floor plans were not taken; that site marks plans as for university business only.</td></tr>
+    <tr><td>Buildings, doors, paths, shops, landmarks</td><td>OpenStreetMap (open data, credited on the map)</td><td>As mapped by volunteers. Nobody from this project has walked them yet.</td></tr>
+    <tr><td>TCard, registrar, convocation facts</td><td>The university's own public pages</td><td>Read on 7 December 2026; each fact links to its page.</td></tr>
+    <tr><td>Floor from a room number</td><td>The usual numbering convention</td><td>Labelled “usual at this university; not checked here”.</td></tr>
+    <tr><td>Indoor routes to a room</td><td>None</td><td>Not offered. Floor plans are for university business only and were not used. What students contribute, once reviewed, stands in until there is data. University College publishes its own floor maps, and the page links to them.</td></tr>
+    <tr><td>Accessible entrances, washrooms, elevators out of service</td><td>Only what volunteers have mapped</td><td>The official campus map and the access-notices site hold these properly. The prototype links to them and copies nothing from them.</td></tr>
+  </table>
+  <p>Anything not checked says so on the screen where it appears. Newer buildings than 2019 are missing from the code table.</p>
+
+  <h2>What it does not do</h2>
+  <p>No accounts and no names. A phone's location is used on the phone to draw the blue dot and is never sent anywhere. No language model is connected and none is needed for anything on the page. It is not affiliated with the university and says so on the first screen.</p>
+
+  <h2>What the university could learn from it</h2>
+  <p>The page counts how often things are used, by day, and nothing about who. From those counts alone:</p>
+  <ul>
+    <li><b>Where people get stuck:</b> how many searches found nothing, how often a code was asked for that is not on the map, and which buildings people lose the way to (counted by destination when a walker leaves the route, never by where the phone was).</li>
+    <li><b>How long walks really take:</b> the middle time between two buildings, once five people have walked it.</li>
+    <li><b>What they look for:</b> rooms, food, TCard, libraries, washrooms, by kind.</li>
+    <li><b>Where they go:</b> which buildings and places are opened and routed to most.</li>
+    <li><b>Which languages they choose,</b> and which languages they ask for that are not there yet.</li>
+  </ul>
+  <p>What someone typed is never stored, only which kind of thing it was. <span id="live"></span> The <a href="./data.html">data page</a> shows these counts as they stand, behind a key, and says plainly when there are too few to read anything into.</p>
+
+  <h2>If the university wanted a real assistant</h2>
+  <p>The simulated one already shows the conversation: a question back, three choices, a card, directions. A language model would only phrase the same looked-up rows more freely; it would not be allowed to add facts. Connecting one, and paying for it, would be the university's decision. The prototype does not depend on it.</p>
+
+  <h2>What I would like to ask</h2>
+  <ol>
+    <li>Would someone on the ASKme team try it for five minutes and tell me what is wrong or missing?</li>
+    <li>May it use the university's public map and facility data: the accessible-entrance and washroom layers of the campus map, the accessibility tables on the classroom pages, and the access notices? Today it only links to them.</li>
+    <li>Is there a way to get indoor routes right: floor plans under whatever terms the university sets, or simply people who know a building reviewing what students send in?</li>
+    <li>Would two or three ambassadors walk a building each with it? One walk turns “as mapped by volunteers” into “walked on this date”.</li>
+    <li>Would a multilingual ambassador read one of the draft languages?</li>
+    <li>Is this something that could help the students who arrive in January?</li>
+  </ol>
+  <p>I am not asking for endorsement or money. If the university would rather this not exist in public, I would like to know that too.</p>
+
+  <p class="small">Map data © OpenStreetMap contributors. Building codes from the University of Toronto St. George campus map 2019-20 the UTSC campus map of June 2025 and the UTM campus map (version 052926). Classroom numbers from Learning Space Management. This page and the prototype are a student's independent work.</p>
+</main>
+<script type="module" src="./about.js"></script>
+</body>
+</html>
