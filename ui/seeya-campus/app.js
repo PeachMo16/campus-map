@@ -375,7 +375,7 @@ function familyScreen() {
   } else {
     body = `<div class="btns"><button type="button" class="btn primary wide" data-act="room-new">${h(t("familyNew"))}</button></div>
       <label class="field" for="code">${h(t("familyJoin"))}</label>
-      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456">
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="1234 5678">
       <div class="btns"><button type="button" class="btn wide" data-act="room-join">${h(t("familyJoinBtn"))}</button></div>`;
   }
   return top(t("familyTitle"), "") + `<main class="pad"><p>${h(t("familyIntro"))}</p>${body}<p class="hint">${h(t("familyKeeps"))}</p></main>` + foot() + nav("family");

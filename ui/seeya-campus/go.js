@@ -328,6 +328,11 @@ function renderTop() {
       <button type="button" data-act="lang" aria-label="${h(t("langTitle"))}">🌐</button>
     </form>
     <div class="chips">${chip("ask-food", "chipFood")}${chip("q", "chipStudy", 'data-q="study"')}${chip("events", "chipEvents")}${chip("hint-class", "chipClass")}${chip("explore", "exploreChip")}${chip("q", "chipCoffee", 'data-q="coffee"')}${chip("q", "chipLibrary", 'data-q="library"')}${chip("q", "chipBookstore", 'data-q="bookstore"')}${chip("q", "chipTcard", 'data-q="tcard"')}${chip("q", "chipSubway", 'data-q="subway"')}${chip("q", "chipPhoto", 'data-q="photo"')}<a class="chip" href="./index.html#/day">${h(t("chipCeremony"))}</a></div>`;
+  if (typeof tiles !== "undefined" && map.attributionControl) {
+    // the credit was written when the map was made; say it again in the language now chosen
+    const credit = `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">${h(t("credit"))}</a>`;
+    if (tiles.options.attribution !== credit) { map.attributionControl.removeAttribution(tiles.options.attribution); tiles.options.attribution = credit; map.attributionControl.addAttribution(credit); }
+  }
   $("#locate").textContent = "◎";
   $("#locate").setAttribute("aria-label", t("locate"));
   $("#fab").innerHTML = `<span class="face" aria-hidden="true">💬</span>${h(t("agentOpen"))}`;
