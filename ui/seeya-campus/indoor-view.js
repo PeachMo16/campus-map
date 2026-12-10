@@ -136,7 +136,7 @@ export function createIndoorView(map, L, opts = {}) {
       btn.setAttribute("aria-label", lv.empty ? S.floorEmpty(lv.label) : S.floor(lv.label));
       if (lv.empty) btn.classList.add("is-empty");
       const b = st.b; // the floor of the building this panel was drawn for, whatever happens meanwhile
-      press(btn, () => { if (st.b === b) show(b, lv.key); });
+      press(btn, () => { if (st.b === b) { show(b, lv.key); opts.onFloor?.(b, lv.key); } });
     }
   }
 
@@ -371,7 +371,9 @@ export function createIndoorView(map, L, opts = {}) {
     const hit = ev.target.closest?.("[data-level]");
     if (!hit) return;
     L.DomEvent.stop(ev); // the stack is emptied by this click; the map must not take it as a tap on a building
-    show(st.b, hit.getAttribute("data-level"));
+    const lv = hit.getAttribute("data-level");
+    show(st.b, lv);
+    opts.onFloor?.(st.b, lv);
   });
   const onKey = (ev) => { if (ev.key === "Escape" && st.stacked) { closeStack(); drawPanel(); } };
 

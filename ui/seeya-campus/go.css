@@ -223,6 +223,7 @@ body.navving #top{display:none}
 .rpin-wrap{display:flex!important;align-items:center;justify-content:center}
 .rpin{width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .rpin .i{width:16px;height:16px;stroke-width:2}
+#toast .toast-act{margin-left:10px;background:none;border:0;color:#9cc4ff;font:inherit;font-weight:600;text-decoration:underline;padding:4px 2px;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:calc(var(--lift,0px) + 20px + var(--safe-b));transform:translateX(-50%);background:#2b3240;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:900;max-width:90%;text-align:center;box-shadow:var(--sh2)}
 @media (min-width:700px){#fab,#locate{right:calc(50% - 250px)}#lost{right:calc(50% - 192px)}}
 

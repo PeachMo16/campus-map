@@ -407,12 +407,21 @@ function keepVisible(p, centre = false) {
 
 // ---------- small pieces ----------
 
-function toast(msg) {
+function toast(msg, action = null) {
   const el = $("#toast");
   el.textContent = msg;
+  if (action) {
+    // one thing the person can take back, said beside what just happened
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "toast-act";
+    b.dataset.act = action.act;
+    b.textContent = action.label;
+    el.append(" ", b);
+  }
   el.hidden = false;
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { el.hidden = true; }, 3200);
+  toast.timer = setTimeout(() => { el.hidden = true; }, action ? 7000 : 3200);
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); toast(t("copied")); } catch { toast(t("copyFail")); }
@@ -857,6 +866,7 @@ function makeView() {
     data: indoor,
     noteContainer: inNote,
     onRoom: tapRoom,
+    onFloor: tapFloor,
     shortName: (B) => { const p = placeOfIn(B.id); return p?.codes?.[0]?.code ?? B.code ?? (p ? nameOf(p) : B.name); },
     strings: { head: t("inFloorHead"), floors: (name) => t("inFloors", { name: name || t("inThisBuilding") }), floor: (n) => t("inFloorTag", { n }), floorEmpty: (n) => t("inFloorEmpty", { n }), notMapped: t("inNotMapped"), door: t("inDoor"), exit: t("inExit"), start: t("inStart"), stack: t("inStack"), stackClose: t("inStackClose") },
   });
@@ -1074,6 +1084,8 @@ function syncWalk() {
 function renderInBar(raw, outside) {
   const el = $("#inbar");
   if (!el) return;
+  // walking towards the building, still outdoors: "See outside" would be a button for where the person already is
+  if (raw && ui.nav && !inPart(ui.nav) && !ui.walk) raw = null;
   if (!raw) { if (!el.hidden) { el.hidden = true; el.innerHTML = ""; } return; }
   const whole = ui.walk && !outside ? `<button type="button" class="inbtn" data-act="in-whole">${ic("building", "sm")}<span>${h(t("inWhole"))}</span></button>` : "";
   const html = `<button type="button" class="inbtn" data-act="in-out" aria-pressed="${outside}">${ic(outside ? "door" : "out", "sm")}<span>${h(t(outside ? "inSeeInside" : "inSeeOutside"))}</span></button>${whole}`;
@@ -2734,7 +2746,7 @@ function navSheet(s) {
     else if (lastOut) act = `<button type="button" class="pill primary" data-act="nav-outside">${ic("out", "sm")}${h(t("inOutside"))}</button>`;
     else act = `<button type="button" class="pill primary" data-act="arrived">${ic("check", "sm")}${h(t(ui.demo ? "demoDone" : "walkArrived"))}</button>`;
   }
-  const quiet = (ui.demo ? `<p class="line nb-demo">${h(t("demoSheet"))}</p>` : "") + (P && P.idx === 0 && !ui.demo ? `<p class="line quiet nb-note">${h(t("inNoGps"))}</p>` : "");
+  const quiet = (ui.demo ? `<p class="line nb-demo">${h(t("demoSheet"))}</p>` : "") + (P && P.idx === 0 && !ui.demo ? `<p class="line quiet nb-note">${h(t("inNoGps"))}</p>` : "") + (P && P.steps[P.idx]?.key === "take" ? `<p class="line quiet nb-note nb-floor">${h(t("inFloorTap", { n: P.steps[P.idx].values.to }))}</p>` : "");
   // walking inside a building: somewhere else in it, from the door the walk came in by
   const other = nav.phase === "in" && n?.place ? (s.other ? walkInForm(n.place, { door: n.entId, inNav: true }) : `<p class="line"><button type="button" class="linkbtn" data-act="walkin-other">${ic("door", "sm")} ${h(t("walkInOther"))}</button></p>`) : "";
   const list = routeList({ pre: nav.pre, outs: nav.steps, inner: n, toLabel: nav.toLabel }, { phase: nav.phase, idx: P ? P.idx : nav.idx });
@@ -3387,7 +3399,7 @@ function goOutside() {
   renderNavTop();
   renderSheet();
   drawOverlays();
-  if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), 18), { animate: false });
+  if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), NAV_ZOOM), { animate: false });
   else fitTo(nav.walk.pts);
   if (nav.steps[0]) speak(stepText(nav.steps[0], nav));
 }
@@ -3402,6 +3414,31 @@ function stepInside() {
   syncIndoor();
   const st = n.steps[n.idx];
   if (st) speak(inStepText(st, { b: n.b, room: n.room, from: n.from ?? null }));
+}
+
+/**
+ * A floor button during a walk inside says "I'm on this floor": the walk moves on to its first step there, the same as
+ * "I'm on floor 3" on the sheet. A floor the way does not pass is only looked at.
+ */
+function tapFloor(b, level) {
+  const P = inPart(ui.nav);
+  if (!P || P.b !== b) return;
+  if (String(P.steps[P.idx]?.level ?? P.entLevel) === String(level)) return;
+  const j = P.steps.findIndex((x, i) => i > P.idx && x.level != null && String(x.level) === String(level));
+  if (j < 0) return;
+  const was = P.idx;
+  P.idx = j;
+  if (ui.nav.way) wayMarks();
+  ui.follow = true;
+  $("#recentre").hidden = true;
+  renderNavTop();
+  renderSheet();
+  syncIndoor();
+  const st = P.steps[j];
+  if (st) speak(inStepText(st, { b: P.b, room: P.room, from: P.from ?? null }));
+  // a recorded way cannot step back; any other walk can
+  ui.floorUndo = ui.nav.way ? null : { P, idx: was };
+  toast(t("inFloorSaid", { n: levelLabel(b, level) }), ui.floorUndo ? { act: "floor-undo", label: t("inFloorUndo") } : null);
 }
 
 function startNav() {
@@ -3432,7 +3469,7 @@ function startNav() {
   setSheets([...ui.sheets.filter((s) => s.type !== "nav"), { type: "nav", steps: false }]);
   const P = inPart(ui.nav);
   if (P) { ui.inOut = null; ui.walkKey = null; syncIndoor(); } // inside: the walk-in view puts the camera on the walker
-  else if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), 18), { animate: false });
+  else if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), NAV_ZOOM), { animate: false });
   else fitTo(w.pts);
   if (d.toEnd.id && !ui.demo) signal(`way:${d.toEnd.id.slice(0, 24)}`, { every: true });
   if (P?.steps[0]) speak(inStepText(P.steps[0], { b: P.b, room: P.room, from: P.from ?? null }));
@@ -3673,6 +3710,8 @@ function sendWalk(walk) {
   fetch("/api/campus/walks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(walk) }).then(() => { delete ui.crowd[`${walk.from}>${walk.to}`]; }).catch(() => {});
 }
 
+/** How close the map comes when it follows a walker outdoors: about 85 m across a phone. */
+const NAV_ZOOM = 19;
 function onFix(pos) {
   // any position, even one outside the campus, means the phone is answering: the quiet "still looking" line goes
   ui.fixAt = performance.now();
@@ -3723,7 +3762,12 @@ function onFix(pos) {
   }
   const nav = ui.nav;
   if (!nav || nav.phase === "in" || nav.phase === "pre") return; // inside, the walker says where they are; the position is not trusted there
-  if (ui.follow) map.panTo(ll(p), { animate: !still() });
+  if (ui.follow) {
+    // the first position of a walk that began without one: come in close, once; after that the map only slides
+    if (!nav.zoomed && map.getZoom() < NAV_ZOOM) map.setView(ll(p), NAV_ZOOM, { animate: !still() });
+    else map.panTo(ll(p), { animate: !still() });
+    nav.zoomed = true;
+  }
   if (nav.lastFix) { const step = dist(nav.lastFix, p); if (step > 3 && step < 80) nav.gps += step; }
   nav.lastFix = p;
   if (nav.way) { wayFix(p, pos.coords.accuracy); return; }
@@ -4026,7 +4070,7 @@ function startWay(W) {
   ui.askedArrived = false;
   document.body.classList.add("navving");
   setSheets([...ui.sheets.filter((s) => !["nav", "arrived"].includes(s.type)), { type: "nav", steps: false }]);
-  if (!ui.nav.cur) { if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), 18), { animate: false }); else fitTo(ui.nav.walk.pts); }
+  if (!ui.nav.cur) { if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), NAV_ZOOM), { animate: false }); else fitTo(ui.nav.walk.pts); }
   signal("use:campus_route_walk", { every: true });
   speakWay();
 }
@@ -4065,7 +4109,7 @@ function wayNext() {
   renderNavTop();
   renderSheet();
   drawOverlays();
-  if (!nav.cur) { if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), 18), { animate: false }); else fitTo(nav.walk.pts); }
+  if (!nav.cur) { if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), NAV_ZOOM), { animate: false }); else fitTo(nav.walk.pts); }
   speakWay();
 }
 function finishWay() {
@@ -4104,7 +4148,7 @@ function wayNavSheet(s) {
     else act = btn("way-next", "check", "walkArrived");
   } else act = lastPart ? btn("way-next", "check", "walkArrived", false) : nextIn ? btn("way-next", "door", "inAtDoor", false) : btn("way-next", "next", "inNext", false);
   const off = nav.offLine ? `<p class="line way-off" role="status">${ic("alert", "sm")} ${h(t("wayOff"))}</p>` : "";
-  const note = P && P.idx === 0 ? `<p class="line quiet nb-note">${h(t("inNoGps"))}</p>` : "";
+  const note = P && P.idx === 0 ? `<p class="line quiet nb-note">${h(t("inNoGps"))}</p>` : P && P.steps[P.idx]?.key === "take" ? `<p class="line quiet nb-note nb-floor">${h(t("inFloorTap", { n: P.steps[P.idx].values.to }))}</p>` : "";
   return `<div class="nb">${roundBtn("nav-end", "close", t("navExit"))}
       <div class="nb-mid"><b class="nb-min">${h(t("eta", { n: hi }))}</b><span class="nb-sub">${h(t("metres", { m: left }))}${h(where)} · ${h(t("navArrive", { time: clock(hi) }))}</span></div>
       ${navReportBtn(s)}${roundBtn("steps", "list", t(s.steps ? "stepsHide" : "stepsBtn"), `aria-expanded="${Boolean(s.steps)}"`)}</div>
@@ -5142,6 +5186,12 @@ document.addEventListener("click", (e) => {
   else if (act === "lost-copy") { signal("help:lost_known", { every: true }); copyText(el.dataset.v); }
   else if (act === "lost-call") signal("help:lost_call", { every: true });
   else if (act === "nav-next" || act === "nav-floor") stepInside();
+  else if (act === "floor-undo") {
+    const u = ui.floorUndo;
+    ui.floorUndo = null;
+    $("#toast").hidden = true;
+    if (u && inPart(ui.nav) === u.P) { u.P.idx = u.idx; renderNavTop(); renderSheet(); syncIndoor(); }
+  }
   else if (act === "hint-class") { if (ui.search) { ui.search.hint = true; renderSuggest(); $("#q").focus(); } else openSearch("find", { hint: true }); }
   else if (act === "ask-food") { ui.chat = true; renderChat(); say2("#taste", t("agStartHungry")); signal("ask:open"); loadAllStars(); }
   else if (act === "taste") { s.taste = s.taste === el.dataset.v ? null : el.dataset.v; renderSheet(); drawOverlays(); fitResults(); }
@@ -5324,7 +5374,7 @@ document.addEventListener("click", (e) => {
   else if (act === "recentre") {
     ui.follow = true;
     $("#recentre").hidden = true;
-    if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), 18), { animate: !still() });
+    if (ui.me) map.setView(ll(ui.me), Math.max(map.getZoom(), NAV_ZOOM), { animate: !still() });
     else if (ui.nav?.walk?.pts) fitTo(ui.nav.walk.pts);
   }
   else if (act === "chat-open") { ui.chat = true; renderChat(); signal("ask:open"); loadPopular(); loadAllStars(); }

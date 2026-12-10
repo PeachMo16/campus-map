@@ -13,5 +13,6 @@ This copy is plain files with no server behind it. Everything runs in the browse
 
 - Map data © OpenStreetMap contributors, Open Database Licence (https://www.openstreetmap.org/copyright).
 - Building codes from the University of Toronto's public campus maps; classroom numbers from Learning Space Management (https://lsm.utoronto.ca/). Facts about services were read from the university's public pages and link to them.
+- Places inside buildings, accessible entrances, AEDs, emergency phones and shelter points from the public layers of the university's campus map (https://map.utoronto.ca/), each shown with a link back to it.
 - Building photographs from Wikimedia Commons, each credited with its author and licence where it is shown (`ui/seeya-campus/photos.js`).
 - Leaflet (https://leafletjs.com/), BSD 2-Clause; its licence is in `ui/seeya-campus/vendor/leaflet/`.

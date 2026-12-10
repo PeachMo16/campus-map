@@ -28,7 +28,7 @@
 //   3. Building photos, the same way, at most PHOTO_CAP.
 // Nothing under /api/ is ever kept: the worker does not even look at those requests.
 
-const VERSION = "558e5d40f551e105";
+const VERSION = "50fe10a75212dac7";
 const PRECACHE = ["../../src/seeya/campus/agent.js","../../src/seeya/campus/campuses.js","../../src/seeya/campus/classes.js","../../src/seeya/campus/convocation-uoft.js","../../src/seeya/campus/day.js","../../src/seeya/campus/directions.js","../../src/seeya/campus/exits.js","../../src/seeya/campus/find.js","../../src/seeya/campus/graph.js","../../src/seeya/campus/indoor.js","../../src/seeya/campus/inside.js","../../src/seeya/campus/official-read.js","../../src/seeya/campus/places.js","../../src/seeya/campus/routes-preset.js","../../src/seeya/campus/routes.js","../../src/seeya/campus/uni.js","../../src/seeya/campus/utm-codes.js","../../src/seeya/campus/utm-notes.js","../../src/seeya/campus/utsc-codes.js","../../src/seeya/campus/utsc-notes.js","../../src/seeya/campus/utsg-codes.js","../../src/seeya/campus/utsg-notes.js","../../src/seeya/campus/utsg-rooms.js","../../src/seeya/campus/utsg.js","../../src/seeya/i18n.js","../../src/seeya/share.js","./about.css","./about.html","./about.js","./app.js","./go-strings.js","./go.css","./go.js","./index.html","./indoor-view.js","./indoor.css","./inside.css","./inside.html","./inside.js","./map.html","./map.js","./offline.js","./osm-kcc-base.js","./photos.js","./ratings.js","./space.js","./strings.js","./style.css","./vendor/leaflet/leaflet.css","./vendor/leaflet/leaflet.js","./welcome-strings.js","../seeya/map.js"];
 
 const TILE_CAP = 400;
