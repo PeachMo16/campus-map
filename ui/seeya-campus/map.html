@@ -10,6 +10,7 @@
 <meta name="description" content="非官方的校园地图：搜楼、教室、吃的，直接带路。不是多伦多大学的页面。">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="./indoor.css">
 <link rel="stylesheet" href="./go.css">
 </head>
 <body>
@@ -17,9 +18,17 @@
 <div id="cross" hidden aria-hidden="true"></div>
 <header id="top"></header>
 <div id="navtop" hidden></div>
+<p id="note" hidden></p>
 <button id="locate" type="button" data-act="locate"></button>
+<button id="lost" type="button" data-act="lost-open"></button>
 <button id="fab" type="button" data-act="chat-open"></button>
+<button id="recentre" type="button" data-act="recentre" hidden></button>
+<div id="inbar" role="group" hidden></div>
+<p id="flhint" role="status" hidden></p>
+<div id="guide-ring" hidden aria-hidden="true"></div>
+<div id="guide" role="dialog" aria-modal="false" aria-describedby="g-text" tabindex="-1" hidden></div>
 <section id="sheet" hidden></section>
+<section id="search" role="dialog" aria-modal="true" hidden></section>
 <section id="chat" hidden></section>
 <section id="welcome" hidden></section>
 <div id="toast" role="status" aria-live="polite" hidden></div>

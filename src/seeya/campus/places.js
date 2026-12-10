@@ -37,6 +37,8 @@ const KNOWN = new Set(CAMPUS_PLACE_IDS);
 //   uoft-t-n123      a subway entrance or station
 //   uoft-s-tcard     a service
 //   uoft-c-3         a place the university lists for convocation days
-const MAP_ID = /^(?:uoft-b-[a-z]{2}|utsc-b-[a-z]{2,3}|utm-b-[a-z]{2}|(?:uoft|utsc|utm)-(?:o-w\d{1,12}|p-[nw]\d{1,12}|m-[a-z0-9-]{1,30}|t-n\d{1,12}|s-[a-z-]{2,20}|c-\d{1,2}))$/;
+//   uoft-u-494935    a place on the university's own campus map (map.utoronto.ca), by its id there;
+//   uoft-u-n123      an emergency phone or defibrillator from the open map (src/seeya/campus/uni.js)
+const MAP_ID = /^(?:uoft-b-[a-z]{2}|utsc-b-[a-z]{2,3}|utm-b-[a-z]{2}|(?:uoft|utsc|utm)-(?:o-w\d{1,12}|p-[nw]\d{1,12}|m-[a-z0-9-]{1,30}|t-n\d{1,12}|s-[a-z-]{2,20}|c-\d{1,2}|u-(?:\d{1,9}|[nw]\d{1,12})))$/;
 
 export const isCampusPlaceId = (id) => typeof id === "string" && id.length <= 40 && (KNOWN.has(id) || MAP_ID.test(id));

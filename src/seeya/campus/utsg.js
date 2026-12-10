@@ -199,4 +199,4 @@ export function buildUTSG(base, graph, pack = CAMPUSES.utsg) {
 }
 
 // An id of a place this file can produce. Used by the server to refuse junk.
-export const UTSG_ID = /^(?:uoft-b-[a-z]{2}|utsc-b-[a-z]{2,3}|utm-b-[a-z]{2}|(?:uoft|utsc|utm)-(?:o-w\d{1,12}|p-[nw]\d{1,12}|m-[a-z0-9-]{1,30}|t-n\d{1,12}|s-[a-z-]{2,20}|c-\d{1,2}))$/;
+export const UTSG_ID = /^(?:uoft-b-[a-z]{2}|utsc-b-[a-z]{2,3}|utm-b-[a-z]{2}|(?:uoft|utsc|utm)-(?:o-w\d{1,12}|p-[nw]\d{1,12}|m-[a-z0-9-]{1,30}|t-n\d{1,12}|s-[a-z-]{2,20}|c-\d{1,2}|u-(?:\d{1,9}|[nw]\d{1,12})))$/;

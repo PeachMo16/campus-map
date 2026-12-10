@@ -12,89 +12,110 @@
 <body>
 <main>
   <p class="tag">Unofficial prototype · not a University of Toronto page</p>
-  <h1>Seeya: a campus map that answers “Where's my class?”</h1>
-  <p class="lead">A student-built prototype for all three campuses: St. George, Scarborough and Mississauga. It is for the things a newcomer actually needs in the first weeks: finding the classroom on your timetable, somewhere to eat what you feel like, a place to study, what is on, and getting to know the campus on foot. On convocation day it does the same for families: who has to be where by when, what is sold where, where to take the photos. A student types <b>BA 1160</b> or <b>IC 130</b> and gets the building, the likely floor, a walking route with landmarks, and how many minutes it takes. It speaks eight languages and needs no account.</p>
-  <p><a class="btn primary" href="./map.html">Open the map</a> <a class="btn" href="./map.html#chat">Open it with the assistant showing</a> <a class="btn" href="./map.html?campus=utsc">Scarborough campus</a> <a class="btn" href="./map.html?campus=utm">Mississauga campus</a> <a class="btn" href="./index.html">Convocation-day page</a></p>
+  <h1>Seeya: the inside of campus buildings, on a phone</h1>
+  <p class="lead">Google Maps shows nothing inside these buildings, and the university's campus map has no inside floors. Seeya is a student-built prototype that draws the inside: each floor, each numbered room, the way from a door to a room, and the way back out. Around that it keeps what a student needs in the first weeks on all three campuses. It needs no account and offers eight languages.</p>
+  <p><a class="btn primary" href="./map.html">Open the map</a> <a class="btn" href="./map.html?campus=utsg#p=uoft-b-uc">University College, inside</a> <a class="btn" href="./inside.html">Which buildings have an inside map</a> <a class="btn" href="./map.html?campus=utsc">Scarborough</a> <a class="btn" href="./map.html?campus=utm">Mississauga</a> <a class="btn" href="./index.html">Convocation day</a></p>
   <p class="small">Best on a phone. On a laptop, narrow the window.</p>
-  <p id="static-note" class="note" hidden><b>This copy runs without a server.</b> Search, rooms, routes, the blue dot, the assistant, photos and the walk recorder all run on the phone and work here. The parts that send something in are switched off on this copy and not shown in the map: reports of how a place is, what students know about the inside of a building, walking times from other people, and the counts described below. Map images on this copy come straight from OpenStreetMap's servers, which see which part of the map a browser asks for, as with any web map.</p>
+  <p id="static-note" class="note" hidden><b>This copy runs without a server.</b> The map, the inside of buildings, search, routes, “I'm lost”, today's classes and the assistant all run on the phone and work here. Everything that would be sent in is switched off and not shown: stars and dishes, notes about a building, reports of how a place is, walking times from other people, and the counts described below. Map images on this copy come straight from OpenStreetMap's servers, which see which part of the map a browser asks for, as with any web map.</p>
 
-  <div class="shots">
-    <figure><img src="./shots/map-welcome.png" alt="First screen: a grid of eight languages to choose from" loading="lazy"><figcaption>It asks for a language before anything else.</figcaption></figure>
-    <figure><img src="./shots/map-route.png" alt="Map with a walking route to the Bahen Centre and a card saying 10 to 13 minutes" loading="lazy"><figcaption>“BA 1160” becomes a building, a route and a time.</figcaption></figure>
-    <figure><img src="./shots/map-chat.png" alt="A chat panel over the map recommending three places to eat" loading="lazy"><figcaption>The assistant asks what you feel like, then recommends.</figcaption></figure>
-    <figure><img src="./shots/map-card.png" alt="A card for one place with a Directions button" loading="lazy"><figcaption>A recommendation opens as a card with directions.</figcaption></figure>
-    <figure><img src="./shots/map-photo.png" alt="A card for Simcoe Hall with a photograph of the building, its credit line, and a nine-minute walking time" loading="lazy"><figcaption>What the building looks like, shown here in large text and high contrast.</figcaption></figure>
+  <div class="shots two">
+    <figure><img src="./shots/inside-uc-room.png" alt="University College, floor 2, drawn on the map with room UC 266 lit and the way to its door from the stairs, and a card saying floor 2, up the stairs by UC 167 from floor 1" loading="lazy"><figcaption>A room number from a timetable opens its floor and the way to its door.</figcaption></figure>
+    <figure><img src="./shots/inside-uc-lost.png" alt="The I'm lost sheet at the door of UC 266: the building's ways out, nearest first, each with what is outside it, and the campus safety numbers" loading="lazy"><figcaption>“I'm lost” at the door of UC 266: the ways out, and what is outside each.</figcaption></figure>
   </div>
 
-  <h2>Why this exists</h2>
-  <p>ASKme's own page lists the questions new students ask first: <i>Where's my class? How do I find my registrar's office? Where can I get my TCard?</i> The orange booths answer them in late August and early September. A student who arrives in January, or who gets lost in week three, has the campus map and a two-letter code they have never seen. I am a U of T student and I have been that person on this campus.</p>
-
-  <h2>What it does today</h2>
+  <h2>Inside University College, today</h2>
+  <p>The college publishes its own floor maps. Four floors (basement, 1, 2 and 3) were traced from them: 338 rooms and washrooms, 180 of them with a room number. With the page open, a person can:</p>
   <ul>
-    <li><b>Finds a room from a timetable.</b> 134 building codes at St. George and 25 at Scarborough, each matched to a building two ways (see below). The floor comes from the room number by the usual convention, and the page says that it is a convention.</li>
-    <li><b>Knows which rooms are real.</b> The 333 classrooms on the university's own Learning Space Management list are recognised by number and name (“BA 1160: Adel Sedra Auditorium”), and each links straight to the university's page for that room, where its photos, layout and accessibility table are. Nothing from those pages is copied.</li>
-    <li><b>Walks you there.</b> Routes run over 138 km of mapped paths and streets. Each step names what you pass (“past Sidney Smith Hall on your left”), and the phone's own location moves a blue dot along the route. Where the map's paths wander, it shows a range of minutes instead of pretending to one number.</li>
-    <li><b>Records the walk.</b> When someone arrives, the page writes down how long that stretch really took. It stays on their phone; if they agree, the start, the end and the number of seconds are sent in, with nothing about who. Once five people have walked a stretch, the next person sees a real walking time instead of an estimate.</li>
-    <li><b>Says how a place is right now.</b> “Closed”, “long queue”, “under repair”: one tap from anyone standing there, shown with how many people said it and how long ago, and gone again after a few hours.</li>
-    <li><b>Learns the inside of a building from the people who walk it.</b> A student who knows a building fills in what something is, which floor, what it is next to, and whether you reach it on the level, by stairs or by elevator, plus one line: “North door, up one floor, third room on the right.” Nothing is shown until a person has read it on the <a href="./review.html">reviewer's page</a>. This is how the page gets indoor directions without a floor plan, and how a new campus could be added by its own students.</li>
-    <li><b>Shows what the building looks like.</b> 122 buildings carry a photograph from Wikimedia Commons, each with its author and licence beside it. A lost student recognises a building faster than a name.</li>
-    <li><b>Food, study spots and what is on.</b> “I'm hungry” gets a question back and three places that match the taste. “Study” lists the libraries nearest you. “Events” opens the university's own events pages for that campus; the prototype has no events of its own, because those pages publish nothing that says which building an event is in.</li>
-    <li><b>A walk-around loop</b> for visitors and families: the landmarks near where you stand, in walking order, one stop leading to the next.</li>
-    <li><b>One page, three campuses.</b> Scarborough and Mississauga run on the same code, each with its own code table, its own Campus Safety and walk-with-me numbers (Travel Safer at Scarborough, Walk Safe at Mississauga), and its own Registrar and TCard location. A phone standing on another campus is offered that campus's map. Adding a campus was one extract of the open map, one code table and one page of notes.</li>
-    <li><b>Points back to the university.</b> Every building card links to the official campus map, the building's access notices, Learning Space Management and the ASKme FAQ. It is a way in to those pages, not a replacement for them.</li>
-    <li><b>Answers the other two questions.</b> The TCard office (800 Bay Street, 5th floor, and the Exam Centre during the two peak weeks) and a pointer to the registrar list, each with the university page it was read from and the date.</li>
-    <li><b>An assistant, simulated.</b> “I'm hungry” gets a question back (nearest, or a taste?) and then three places. Nothing is generated: every answer is looked up, and each one can show how it was found.</li>
-    <li><b>Someone who feels unsafe gets a phone number, not a chat.</b> Typing “someone is following me” in any of the languages shows Campus Safety's urgent line and TravelSafer at once.</li>
-    <li><b>Eight languages.</b> English and Simplified Chinese were written with the page. French, Traditional Chinese, Hindi, Punjabi, Korean and Japanese are machine drafts, labelled as drafts on screen, waiting for a native reader. A visitor can also tap a language that is missing, and the page counts the request.</li>
-    <li><b>Built to be read.</b> Large text, high contrast, directions read aloud by the phone, and a setting that avoids the steps marked on the map (and says when it cannot).</li>
-    <li><b>Convocation day</b> has its own page: who has to be where by when, and a meeting point agreed before the ceremony.</li>
+    <li><b>Find a room by the number on a timetable or on a door.</b> “UC 266” opens floor 2, marks the room and lists the way from the nearest entrance: which door, which stairs or elevator, what you pass, and which door is the room's.</li>
+    <li><b>See where they are on the way.</b> Outdoors the phone's location moves along the route. At the door one tap goes inside, where the phone cannot tell where it is, so “I'm on floor 2” changes the floor shown and each step is tapped as it is walked. A side view stacks the four floors to show where the stairs and elevators join them.</li>
+    <li><b>Get out.</b> From any numbered room, each way out of the building, nearest first, and what is outside each door in words a stranger can check: a building, a street, a bus or streetcar stop by its routes, a subway entrance by its station.</li>
+    <li><b>Avoid steps.</b> A setting takes the elevator instead of the stairs. In the trace, 82 of the 180 numbered rooms have no step-free way in. That needs checking on site: some of those may be places where the drawing is missing a door or a ramp.</li>
+    <li><b>See where each floor came from.</b> Every floor drawn says its source, on the floor itself and under every way to a room.</li>
   </ul>
+  <p>Three other buildings have rooms drawn by OpenStreetMap volunteers: Deerfield Hall at Mississauga (floor 1, 43 rooms, all numbered), the Donnelly Centre (floors 1 and 2, 7 rooms and washrooms, none numbered) and the Medical Sciences Building (floor 2, 2 rooms, 1 numbered). The <a href="./inside.html">list of buildings</a> shows these, and the 38 classroom buildings at St. George, 23 coded buildings at Scarborough and 15 at Mississauga that have no inside map yet.</p>
+
+  <h2>What it does, in the order students need it</h2>
+  <h3>1. Getting out, and getting help when lost</h3>
+  <ul>
+    <li><b>“I'm lost”</b> is a button on the map. It asks for the number on the door in front of you, or uses the phone's location outdoors, or lets you pick the building. Then it lists the ways out with what is outside each, offers to take you somewhere you know (the nearest bus stop or loop, the nearest subway entrance, the student centre, the door you came in by), and gives an address to read to a driver for a pickup.</li>
+    <li><b>Safety numbers.</b> Each campus's Campus Safety line and its walk-with-me service (TravelSafer at St. George, Travel Safer at Scarborough, Walk Safe at Mississauga) are on that sheet as call buttons. After 6 p.m. by the phone's clock they are at the top. Typing “someone is following me” in any of the languages shows them at once.</li>
+    <li><b>Safety, on the map.</b> A “Safety” chip shows the AEDs, emergency phones, shelter points and Campus Safety office from the university's own map, and lists the nearest of each. Zoomed in to a building they are always there, with the university's accessible entrances as door marks. “I'm lost” and “Go out by this door” name the nearest emergency phone and AED, and a building's emergency exits are listed apart from its ordinary doors and never used for a route.</li>
+    <li><b>Starting from a door.</b> A walk can start from the door of any numbered room inside a mapped building, so a person who knows only the number in front of them can still be routed.</li>
+  </ul>
+  <h3>2. Finding a classroom</h3>
+  <ul>
+    <li><b>Timetable codes.</b> 134 building codes at St. George, 25 at Scarborough and 16 at Mississauga, each matched to a building on the open map by name and by where the code is printed on the university's map. Where only one of the two agrees, the card says so.</li>
+    <li><b>Which rooms exist.</b> The 333 classrooms in 40 buildings on the university's Learning Space Management list are recognised by number and name, and link to that site's page for the room.</li>
+    <li><b>The walk.</b> Routes run over 138 km of mapped paths and streets at St. George, 83 km at Scarborough and 93 km at Mississauga. Each step names what you pass. Where the paths make the time uncertain, a range of minutes is shown. Outside a building with an inside map, the floor of a room comes from the usual numbering convention, and the card says that it is a convention.</li>
+    <li><b>Today's classes.</b> A student can add today's classes; the page shows where each one is and whether there is time to walk between them. The list stays on the phone.</li>
+  </ul>
+  <h3>3. Eating and studying, with what other students recommend</h3>
+  <ul>
+    <li><b>Stars and “order this”.</b> Places to eat can be rated from one to five stars, with the name of a dish to recommend. No average is shown until five people have rated a place. A dish name is shown only after a person has read it, at most five per place.</li>
+    <li><b>Study places.</b> Libraries nearest you, and places students have marked as good for studying.</li>
+    <li><b>Everyday things from the university's own pages.</b> Prayer rooms, microwaves, printing, washrooms, study rooms, lactation rooms and lost and found, where a university page says which building and which floor: 6 at St. George, 17 at Scarborough and 34 at Mississauga, each linking to its page and the date it was read. Students can add more on a building's card (“a microwave on floor 2, by the stairs”); each is held until a person has read it.</li>
+  </ul>
+  <h3>4. Getting to know the campus</h3>
+  <ul>
+    <li><b>Photographs.</b> 122 buildings carry a photograph from Wikimedia Commons, with its author and licence.</li>
+    <li><b>A walk-around.</b> The landmarks near where you stand, in walking order.</li>
+    <li><b>An assistant, simulated.</b> “I'm hungry” gets a question back and then three places. Nothing is generated: every answer is looked up, and each one can show how it was found.</li>
+    <li><b>Three campuses on one page.</b> A phone standing on another campus is offered that campus's map.</li>
+  </ul>
+  <h3>5. Convocation day</h3>
+  <p>A page of its own for graduates and families: who has to be where by when, what is sold where, where to take the photographs, and a meeting point agreed before the ceremony.</p>
 
   <h2>Where every fact comes from</h2>
   <table>
     <tr><th>What</th><th>Source</th><th>How far it has been checked</th></tr>
+    <tr><td>Inside University College</td><td>University College's public floor maps (uc.utoronto.ca, building navigation)</td><td>Four floors traced from the pictures on 7 December 2026: 338 rooms and washrooms, 180 numbered. Nobody has walked them with the page. 82 numbered rooms have no step-free way in the trace; that needs checking on site.</td></tr>
+    <tr><td>Inside Deerfield Hall, the Donnelly Centre and Medical Sciences</td><td>OpenStreetMap indoor data, drawn by volunteers</td><td>As mapped. Each floor shows the date of its last edit on the open map.</td></tr>
     <tr><td>Building codes and names, St. George</td><td>The university's printed St. George campus map, 2019-20 (public PDF)</td><td>121 of 147 codes: the name in the map's own list is the name of the building the code is printed on. The rest are shown with what is missing, or not shown.</td></tr>
-    <tr><td>Building codes and names, Scarborough</td><td>The UTSC campus map, June 2025 (public PDF)</td><td>40 of the 69 entries in its directory are buildings found on the open map by name, each confirmed by where its code is printed (fit through 38 points, about 14 m). The other 29 are lots, fields, gardens and rooms inside other buildings.</td></tr>
-    <tr><td>Building codes and names, Mississauga</td><td>The UTM campus map (version 052926, public PDF) and the UTM facilities building list</td><td>That map is drawn at an angle and says “not to scale”, so positions confirm less: 18 codes agree by name and position, 6 by name only and are labelled so, 8 could not be placed and are not shown.</td></tr>
-    <tr><td>Photographs of buildings</td><td>Wikimedia Commons, through the Wikidata item the open map links each building to</td><td>Only freely licensed images (CC BY, CC BY-SA, CC0, public domain), credited on the card. Two were dropped because they showed a different building; a few are interiors or old postcards of the right one.</td></tr>
+    <tr><td>Building codes and names, Scarborough</td><td>The UTSC campus map, June 2025 (public PDF)</td><td>38 of the 69 entries in its directory are buildings found on the open map by name, each confirmed by where its code is printed (fit through 38 points, about 14 m). 25 of the 38 carry a code a timetable uses.</td></tr>
+    <tr><td>Building codes and names, Mississauga</td><td>The UTM campus map (version 052926, public PDF) and the UTM facilities building list</td><td>That map is drawn at an angle and says “not to scale”, so positions confirm less: 18 codes agree by name and position, 6 by name only and are labelled so, 7 could not be placed and are not shown.</td></tr>
     <tr><td>Which classrooms exist, and their names</td><td>Learning Space Management (lsm.utoronto.ca), public</td><td>40 buildings, 333 rooms, read on 7 December 2026: number and name only. Photos, layouts and floor plans were not taken; that site marks plans as for university business only.</td></tr>
-    <tr><td>Buildings, doors, paths, shops, landmarks</td><td>OpenStreetMap (open data, credited on the map)</td><td>As mapped by volunteers. Nobody from this project has walked them yet.</td></tr>
-    <tr><td>TCard, registrar, convocation facts</td><td>The university's own public pages</td><td>Read on 7 December 2026; each fact links to its page.</td></tr>
-    <tr><td>Floor from a room number</td><td>The usual numbering convention</td><td>Labelled “usual at this university; not checked here”.</td></tr>
-    <tr><td>Indoor routes to a room</td><td>None</td><td>Not offered. Floor plans are for university business only and were not used. What students contribute, once reviewed, stands in until there is data. University College publishes its own floor maps, and the page links to them.</td></tr>
-    <tr><td>Accessible entrances, washrooms, elevators out of service</td><td>Only what volunteers have mapped</td><td>The official campus map and the access-notices site hold these properly. The prototype links to them and copies nothing from them.</td></tr>
+    <tr><td>Everyday things (prayer rooms, microwaves, printing, washrooms, study rooms)</td><td>The university's own public pages for each campus</td><td>Read on 7 December 2026. Only entries whose page says the building and the room, floor or spot. Each links to its page.</td></tr>
+    <tr><td>TCard, registrar, safety numbers, convocation</td><td>The university's own public pages</td><td>Read on 7 December 2026; each fact links to its page.</td></tr>
+    <tr><td>AEDs, emergency phones, emergency shelter points, accessible entrances, Wheel-Trans stops, and what is in each building (food and its diets, washrooms, water, microwaves, baby change, infant feeding, prayer rooms, offices)</td><td>The university's own public campus map, <a href="https://map.utoronto.ca/?id=1809">map.utoronto.ca</a>, all three campuses</td><td>Read on 9 December 2026: 2,067 entries at St. George, 459 at Scarborough, 730 at Mississauga, one per layer a place is on (1,196, 261 and 337 places once each). Shown as the university wrote it, each with a link to that place on its map. Joined to this page's places so each thing appears once: AEDs 57 / 11 / 23, emergency phones 48 / 49 / 26, shelter points 4 / 5 / 3, accessible entrances 363 / 27 / 42 (Mississauga lists each one as both powered and not, so there the page cannot say which), places to eat 62 / 33 / 14, of which 24 / 14 / 11 were already on the page. Where the university's map has no emergency phone or AED within 15 m of one the open map has, the open map's is shown too, saying so (St. George 19 phones and 13 AEDs, Scarborough 22 phones, Mississauga 3 phones). Three notes on this page disagree with it (the St. George lost and found, the Mississauga TCard and Service Desk phones): both are shown, the department's own page first; the <a href="./data.html">data page</a> lists them. Not walked or checked on site.</td></tr>
+    <tr><td>Emergency exits</td><td>OpenStreetMap (entrance=emergency), and the inside maps' own emergency and exit-only doors</td><td>15 at St. George and 1 at Mississauga on the open map; none mapped at Scarborough. Shown on their own, never on a route.</td></tr>
+    <tr><td>Buildings, doors, paths, shops, landmarks, bus and streetcar stops, subway entrances</td><td>OpenStreetMap (open data, credited on the map)</td><td>As mapped by volunteers. Nobody from this project has walked them yet.</td></tr>
+    <tr><td>Photographs of buildings</td><td>Wikimedia Commons, through the Wikidata item the open map links each building to</td><td>Only freely licensed images, credited on the card. Two were dropped because they showed a different building.</td></tr>
+    <tr><td>Floor of a room outside a mapped building</td><td>The usual numbering convention</td><td>Labelled “usual at this university; not checked here”.</td></tr>
+    <tr><td>What students add</td><td>Students, through the page</td><td>Held until a person has read it on the <a href="./review.html">reviewer's page</a>; shown as from a student.</td></tr>
   </table>
-  <p>Anything not checked says so on the screen where it appears. Newer buildings than 2019 are missing from the code table.</p>
+  <p>Anything not checked says so on the screen where it appears.</p>
 
   <h2>What it does not do</h2>
-  <p>No accounts and no names. A phone's location is used on the phone to draw the blue dot and is never sent anywhere. No language model is connected and none is needed for anything on the page. It is not affiliated with the university and says so on the first screen.</p>
-
-  <h2>What the university could learn from it</h2>
-  <p>The page counts how often things are used, by day, and nothing about who. From those counts alone:</p>
   <ul>
-    <li><b>Where people get stuck:</b> how many searches found nothing, how often a code was asked for that is not on the map, and which buildings people lose the way to (counted by destination when a walker leaves the route, never by where the phone was).</li>
-    <li><b>How long walks really take:</b> the middle time between two buildings, once five people have walked it.</li>
-    <li><b>What they look for:</b> rooms, food, TCard, libraries, washrooms, by kind.</li>
-    <li><b>Where they go:</b> which buildings and places are opened and routed to most.</li>
-    <li><b>Which languages they choose,</b> and which languages they ask for that are not there yet.</li>
+    <li>Nobody has yet walked these routes with the page in hand, inside or outside.</li>
+    <li>The inside of University College was traced from pictures. Doors, ramps and the joins between floors may be wrong in places; 82 of its 180 numbered rooms have no step-free way in the trace, and that needs checking on site.</li>
+    <li>Six of the eight languages (French, Traditional Chinese, Hindi, Punjabi, Korean and Japanese) are machine drafts that no native speaker has read. They are labelled as drafts on screen. English and Simplified Chinese were written with the page.</li>
+    <li>It cannot tell whether a door is locked, an elevator is out of service or a path is closed, beyond what someone standing there reports.</li>
+    <li>No accounts and no names. The phone's location is used on the phone and never sent. No language model is connected, and none is needed for anything on the page. It is not affiliated with the university and says so on the first screen.</li>
   </ul>
-  <p>What someone typed is never stored, only which kind of thing it was. <span id="live"></span> The <a href="./data.html">data page</a> shows these counts as they stand, behind a key, and says plainly when there are too few to read anything into.</p>
 
-  <h2>If the university wanted a real assistant</h2>
-  <p>The simulated one already shows the conversation: a question back, three choices, a card, directions. A language model would only phrase the same looked-up rows more freely; it would not be allowed to add facts. Connecting one, and paying for it, would be the university's decision. The prototype does not depend on it.</p>
+  <h2>What is collected, and what is not</h2>
+  <ul>
+    <li><b>Stars.</b> A rating is kept as the stars, the day and which dish it recommends; no address, no time of day. It is dropped after a year. So that one phone counts once per place per 30 days, the server keeps a keyed hash of the sender's network address for those 30 days, in memory only; the key is never written down.</li>
+    <li><b>Dish names and student notes.</b> As typed, held until a person has read them. A rejected one is deleted.</li>
+    <li><b>Walks.</b> Only if the walker agrees: the start, the end, the seconds and the metres, nothing about who. A walking time is shown once five people have walked the same stretch.</li>
+    <li><b>Reports of how a place is</b> (“closed”, “long queue”): the kind and the place; each runs out on its own clock. The address behind a report reaches the store only as a keyed hash whose key exists only while the server runs.</li>
+    <li><b>Counts of use,</b> by day: how many searches found nothing, which kinds of thing were looked for, which languages were chosen and asked for. What someone typed is never stored. <span id="live"></span> The <a href="./data.html">data page</a> shows these counts behind a key.</li>
+    <li><b>Kept on the phone only:</b> the location, today's classes, the door you came in by, recent places and settings.</li>
+    <li><b>On the public copy</b> (plain files, no server), nothing is collected at all.</li>
+  </ul>
 
-  <h2>What I would like to ask</h2>
+  <h2>What the university could unlock</h2>
   <ol>
-    <li>Would someone on the ASKme team try it for five minutes and tell me what is wrong or missing?</li>
-    <li>May it use the university's public map and facility data: the accessible-entrance and washroom layers of the campus map, the accessibility tables on the classroom pages, and the access notices? Today it only links to them.</li>
-    <li>Is there a way to get indoor routes right: floor plans under whatever terms the university sets, or simply people who know a building reviewing what students send in?</li>
-    <li>Would two or three ambassadors walk a building each with it? One walk turns “as mapped by volunteers” into “walked on this date”.</li>
-    <li>Would a multilingual ambassador read one of the draft languages?</li>
-    <li>Is this something that could help the students who arrive in January?</li>
+    <li><b>Floor maps for more buildings.</b> University College shows what one building's public floor maps make possible. The same could be done for any building whose floor maps the university is willing to publish, starting with the 38 buildings on the central classroom list at St. George that have none here yet. A photograph of each floor's directory board would also help.</li>
+    <li><b>An events feed that says which building.</b> The events pages linked from the map do not say which building an event is in, so the map cannot place them.</li>
+    <li><b>Ambassadors walking buildings with the page.</b> One walk turns “traced from pictures” or “as mapped by volunteers” into “walked on this date”, and would settle which of the 82 rooms really have no step-free way in.</li>
+    <li><b>Native readers for the six draft languages.</b></li>
+    <li><b>The university's own accessibility data:</b> the accessible-entrance and washroom layers of the campus map, the accessibility tables on the classroom pages and the access notices. Today the page only links to them.</li>
   </ol>
-  <p>I am not asking for endorsement or money. If the university would rather this not exist in public, I would like to know that too.</p>
+  <p>Questions that would help most: would someone on the ASKme team try it for five minutes and say what is wrong or missing? Is there a way to publish more floor maps, under whatever terms the university sets? If the university would rather this not exist in public, that would be good to know too.</p>
 
-  <p class="small">Map data © OpenStreetMap contributors. Building codes from the University of Toronto St. George campus map 2019-20 the UTSC campus map of June 2025 and the UTM campus map (version 052926). Classroom numbers from Learning Space Management. This page and the prototype are a student's independent work.</p>
+  <p class="small">Map data © OpenStreetMap contributors. Inside of University College traced from University College's public floor maps. Building codes from the University of Toronto St. George campus map 2019-20, the UTSC campus map of June 2025 and the UTM campus map (version 052926). Classroom numbers from Learning Space Management. Building photographs from Wikimedia Commons. This page and the prototype are a student's independent work.</p>
 </main>
 <script type="module" src="./about.js"></script>
 </body>

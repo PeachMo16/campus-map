@@ -96,11 +96,22 @@ export function hasWord(q, key) {
  * @param {object} lib  buildUTSG(...)
  */
 export function createFinder(lib) {
-  const all = lib.list();
-  const index = all.map((p) => {
-    const names = [p.title, p.names?.zh, ...(p.codes ?? []).map((c) => c.official)].filter(Boolean);
-    return { p, keys: [...new Set(names.flatMap(words))], raw: names.map(normalize) };
-  });
+  // The library can grow after the page has opened (the university's own map is joined in after the first paint,
+  // src/seeya/campus/uni.js): the list and the name index are made again when the number of places changes.
+  let all = [];
+  let index = [];
+  let size = -1;
+  const fresh = () => {
+    const n = lib.places?.size ?? lib.list().length;
+    if (n === size) return;
+    size = n;
+    all = lib.list();
+    index = all.map((p) => {
+      const names = [p.title, p.names?.zh, ...(p.codes ?? []).map((c) => c.official)].filter(Boolean);
+      return { p, keys: [...new Set(names.flatMap(words))], raw: names.map(normalize) };
+    });
+  };
+  fresh();
   const intents = INTENTS.map((it) => ({ ...it, keys: it.words.map(normalize).filter(Boolean) }));
 
   /** What a sentence is asking for, when it is not a name. The longest word that matches wins. */
@@ -108,23 +119,36 @@ export function createFinder(lib) {
     const q = normalize(text);
     if (!q) return null;
     let best = null;
+    let urgentKey = null;
     for (const it of intents) {
       for (const key of it.keys) {
         const hit = hasWord(q, key);
+        if (hit && it.urgent && (!urgentKey || key.length > urgentKey.length)) urgentKey = key;
         if (hit && (!best || key.length > best.len || (it.urgent && !best.it.urgent))) best = { it, len: it.urgent ? 99 : key.length };
       }
+    }
+    // a thing named with a word that also means trouble ("emergency phone", "emergency shelter") is that thing, when the
+    // longer name holds the whole of the word that matched: the page lists the phones with the safety numbers above them
+    if (best?.it.urgent) {
+      let named = null;
+      for (const it of intents) {
+        if (!it.urgent && it.overUrgent) for (const key of it.keys) if (hasWord(q, key) && key.includes(urgentKey) && key.length > urgentKey.length && (!named || key.length > named.len)) named = { it, len: key.length };
+      }
+      if (named) return named.it;
     }
     return best?.it ?? null;
   }
 
   function ofKind(it, from, limit) {
+    fresh();
     const origin = from ?? lib.centre;
     let list = [];
     // a service is written once with St. George's prefix; another campus answers to the same name under its own
     if (it.services) list.push(...it.services.map((id) => lib.get(id) ?? lib.get(id.replace(/^uoft-/, `${lib.prefix}-`))).filter(Boolean));
     if (it.kinds) list.push(...all.filter((p) => p.kind === "poi" && it.kinds.includes(p.poi) && (!it.cuisines || it.cuisines.some((c) => p.cuisine.includes(c)))));
     if (it.kinds?.includes("library")) list.push(...all.filter((p) => p.kind === "building" && p.cats.includes("library")));
-    if (it.cat) list.push(...all.filter((p) => p.cats?.includes(it.cat)));
+    // a kind of everyday thing the university's pages place in a building (`cats`), or a kind of place this page gives (`cat`)
+    for (const c of [...(it.cat ? [it.cat] : []), ...(it.cats ?? [])]) list.push(...all.filter((p) => p.cats?.includes(c)));
     if (it.transit) list.push(...all.filter((p) => p.kind === "transit"));
     const seen = new Set();
     list = list.filter((p) => !seen.has(p.id) && seen.add(p.id));
@@ -135,6 +159,7 @@ export function createFinder(lib) {
   }
 
   function byName(text, limit) {
+    fresh();
     const q = words(text);
     if (!q.length) return [];
     const whole = normalize(text);
@@ -153,7 +178,11 @@ export function createFinder(lib) {
       let score = cover * 0.75 + fill * 0.25;
       if (raw.some((r) => r === whole)) score += 0.3;
       if (p.kind === "building" && p.codes.length) score += 0.08; // a teaching building beats a shop with the same word in its name
-      if (p.kind === "service") score += 0.1;
+      // a service the university names comes first; an everyday thing inside a building ("Bahen Centre: multi-faith
+      // space") never comes before the building itself when someone types the building's name
+      if (p.kind === "service") score += p.everyday ? -0.2 : 0.1;
+      // the same for a thing from the university's map that is inside a building ("AED · Sandford Fleming Building")
+      if (p.kind === "uni") score -= 0.25;
       if (cover >= 0.6) out.push({ place: p, score, why: "name" });
     }
     return out.sort((a, b) => b.score - a.score).slice(0, limit);
@@ -192,7 +221,9 @@ export function createFinder(lib) {
     // ("Robarts Library", "Convocation Hall"). A place's whole name, typed exactly, always wins.
     // ...unless the name is a shop's and the word is also a kind of place: "subway" is the trains before it is the sandwiches.
     const exact = named.length && named[0].score >= 1.2 && !(intent && named[0].place.kind === "poi");
-    if (exact || (named.length && named[0].score >= 0.9 && !(intent && words(raw).length <= 1))) return { kind: "name", results: named };
+    // a thing from the university's map named for its kind ("Emergency phone") never stands for the kind itself
+    const kindName = intent && named[0]?.place.kind === "uni";
+    if (!kindName && (exact || (named.length && named[0].score >= 0.9 && !(intent && words(raw).length <= 1)))) return { kind: "name", results: named };
     const pointer = intent?.pointer ? lib.pointers.find((p) => p.id === intent.pointer) : null;
     if (pointer) return { kind: "pointer", results: [], intent, pointer };
     if (intent?.link) return { kind: "link", results: [], intent };
@@ -200,7 +231,8 @@ export function createFinder(lib) {
       const list = ofKind(intent, from, limit);
       // a shop that carries the word as its name still gets a place at the end of the list
       const extra = named.filter((n) => n.score >= 1.2 && !list.some((r) => r.place.id === n.place.id)).slice(0, 2).map((n) => ({ place: n.place, metres: Math.round(dist(from ?? lib.centre, n.place.at)), why: "name" }));
-      if (list.length) return { kind: "category", results: [...list.slice(0, limit - extra.length), ...extra], intent };
+      // an everyday need ("microwave") is answered as a list even when no official one is known here: the page adds what students said
+      if (list.length || intent.everyday) return { kind: "category", results: [...list.slice(0, limit - extra.length), ...extra], intent };
     }
     if (named.length) return { kind: "name", results: named };
     return { kind: "none", results: [], intent: intent ?? undefined };

@@ -41,6 +41,8 @@ export function createCampusAgent({ lib, finder }) {
     const origin = ctx.from ?? lib.centre;
     return pool.map((place) => ({ place, metres: Math.round(dist(origin, place.at)) })).sort((a, b) => a.metres - b.metres);
   }
+  // where the places shown come from: all from the open map, or some from the university's own map (src/seeya/campus/uni.js)
+  const srcNote = (rows) => (rows.some((r) => r.place.unis?.length) ? { k: "agUniNote" } : { k: "agOsmNote" });
   const fits = (place, taste) =>
     Boolean(taste.cuisines?.some((c) => place.cuisine.includes(c)) || (taste.diet && place.diet.includes(taste.diet)) || (taste.altDiet && place.diet.includes(taste.altDiet)));
   const cards = (rows, skip = 0, n = 3) => rows.slice(skip, skip + n).map((r) => ({ id: r.place.id, metres: r.metres }));
@@ -56,10 +58,20 @@ export function createCampusAgent({ lib, finder }) {
     if (!taste || taste.id === "near") {
       const rows = eateries(null, ctx);
       trace.push({ k: "agTraceRows", v: { n: rows.length } }, { k: "agTraceNearest", v: { where: whereKey(ctx) } });
-      return { lines: [{ k: "agNearest", v: { where: whereKey(ctx) } }, { k: "agOsmNote" }], cards: cards(rows, skip), chips: [{ k: "agChipMore", send: "#more" }, { k: "agChipTaste", send: "#taste" }], trace, topic: "more", last: "near" };
+      return { lines: [{ k: "agNearest", v: { where: whereKey(ctx) } }, srcNote(rows.slice(skip, skip + 3))], cards: cards(rows, skip), chips: [{ k: "agChipMore", send: "#more" }, { k: "agChipTaste", send: "#taste" }], trace, topic: "more", last: "near" };
     }
     if (taste.id === "popular") {
-      // The only honest basis for "popular" is what people here have opened. Until enough have, say so.
+      // Stars first, when this page has them: what people who ate there said, from places at least five people have
+      // rated (the server shows nothing below five). The reply says that is what it used.
+      const stars = (id) => ctx.ratings?.[id];
+      const rated = lib.list().filter((p) => p.kind === "poi" && (EATS.has(p.poi) || p.poi === "cafe") && stars(p.id)?.enough)
+        .map((place) => ({ place, metres: Math.round(dist(ctx.from ?? lib.centre, place.at)), s: stars(place.id) }))
+        .sort((a, b) => b.s.stars - a.s.stars || b.s.n - a.s.n || a.metres - b.metres);
+      if (rated.length >= 3) {
+        trace.push({ k: "agTraceStars", v: { n: rated.length } });
+        return { lines: [{ k: "agPopularStars", v: { n: rated.length } }], cards: cards(rated, skip), chips: [...(rated.length > skip + 3 ? [{ k: "agChipMore", send: "#more" }] : []), { k: "agChipTaste", send: "#taste" }], trace, topic: "more", last: "popular" };
+      }
+      // Otherwise the only honest basis for "popular" is what people here have opened. Until enough have, say so.
       const popular = (ctx.popular ?? []).map((id) => lib.get(id)).filter((p) => p?.kind === "poi" && (EATS.has(p.poi) || p.poi === "cafe"));
       trace.push({ k: "agTracePopular", v: { n: ctx.popularTotal ?? 0 } });
       if (popular.length < 3) {
@@ -78,7 +90,7 @@ export function createCampusAgent({ lib, finder }) {
       return { lines: [{ k: "agNoTaste", v: { taste: `agTaste_${taste.id}` } }, { k: "agNearest", v: { where: whereKey(ctx) } }], cards: cards(all, skip), chips: [{ k: "agChipTaste", send: "#taste" }], trace, topic: "more", last: "near" };
     }
     return {
-      lines: [{ k: "agTasteHit", v: { n: match.length, taste: `agTaste_${taste.id}`, where: whereKey(ctx) } }, { k: "agOsmNote" }],
+      lines: [{ k: "agTasteHit", v: { n: match.length, taste: `agTaste_${taste.id}`, where: whereKey(ctx) } }, srcNote(match.slice(skip, skip + 3))],
       cards: cards(match, skip), chips: [...(match.length > skip + 3 ? [{ k: "agChipMore", send: "#more" }] : []), { k: "agChipTaste", send: "#taste" }, { k: "agChipNear", send: "#near" }],
       trace, topic: "more", last: taste.id,
     };
@@ -87,12 +99,14 @@ export function createCampusAgent({ lib, finder }) {
   /**
    * @param {object} session  { topic, last, skip } as returned last time (the page keeps it)
    * @param {string} text     what the person typed, or a chip's `send`
-   * @param {object} ctx      { from: [x, y] | null, popular: string[], popularTotal: number }
+   * @param {object} ctx      { from: [x, y] | null, popular: string[], popularTotal: number, ratings?: { [id]: { enough, stars, n } } }
    */
   function reply(session = {}, text = "", ctx = {}) {
     const raw = String(text).trim();
     const done = (r) => ({ trace: [], ...r, session: { topic: r.topic ?? null, last: r.last ?? session.last ?? null, skip: r.skip ?? 0 } });
-    if (!raw) return done({ lines: [{ k: "agHello" }], chips: starters() });
+    // the opening: "what is happening right now?" and the situations, which the page answers itself (a "#sit:" chip
+    // never reaches here from the page; typed, it gets the same opening back)
+    if (!raw || raw.startsWith("#sit:")) return done({ lines: [{ k: "agHello" }, { k: "sitTitle" }], chips: starters() });
 
     const found = finder.find(raw, { from: ctx.from });
     // Someone in trouble never gets a conversation.
@@ -132,8 +146,10 @@ export function createCampusAgent({ lib, finder }) {
         return done({ lines: [{ k: "agAskTaste" }], chips: foodChips, topic: "taste", trace: [{ k: "agTraceIntent", v: { intent: "agIntent_food" } }] });
       }
       if (id === "coffee" || id === "bubbletea") return done(recommend(tastes.find((t) => t.id === id), session, ctx));
+      // an everyday thing the university's pages read for this campus do not place anywhere: say so, and where to look
+      if (!found.results.length) return done({ lines: [{ k: "agEverydayNone", v: { kind: `agIntent_${id}` } }], trace: [{ k: "agTraceIntent", v: { intent: `agIntent_${id}` } }, { k: "agTraceRows", v: { n: 0 } }], miss: true });
       return done({
-        lines: [{ k: "agKind", v: { kind: `agIntent_${id}`, where: whereKey(ctx) } }, ...(found.results.some((r) => r.place.kind === "poi") ? [{ k: "agOsmNote" }] : [])],
+        lines: [{ k: "agKind", v: { kind: `agIntent_${id}`, where: whereKey(ctx) } }, ...(found.results.some((r) => r.place.kind === "poi") ? [srcNote(found.results.filter((r) => r.place.kind === "poi"))] : [])],
         cards: found.results.slice(0, 3).map((r) => ({ id: r.place.id, metres: ctx.from ? r.metres : null })),
         trace: [{ k: "agTraceIntent", v: { intent: `agIntent_${id}` } }, { k: "agTraceRows", v: { n: found.results.length } }, { k: "agTraceNearest", v: { where: whereKey(ctx) } }],
       });
@@ -147,9 +163,11 @@ export function createCampusAgent({ lib, finder }) {
     return done({ lines: [{ k: "agNone" }], chips: starters(), miss: true, trace: [{ k: "agTraceNone" }] });
   }
 
+  // The situations first (the page's own rows under "What is happening right now?"), then the asks that are not one of them
+  const SITUATIONS = ["room", "ride", "food", "gift", "books", "conv", "leave"];
   const starters = () => [
-    { k: "agStartClass", send: "BA 1160" }, { k: "agStartHungry", send: "#taste" }, { k: "agStartTcard", send: "tcard" },
-    { k: "agStartBookstore", send: "bookstore" }, { k: "agStartLibrary", send: "library" }, { k: "agStartCeremony", send: "convocation" },
+    ...SITUATIONS.map((k) => ({ k: `sit_${k}`, send: `#sit:${k}` })),
+    { k: "agStartClass", send: "BA 1160" }, { k: "agStartTcard", send: "tcard" }, { k: "agStartLibrary", send: "library" },
   ];
 
   return { reply, starters, tastes: tastes.map((t) => t.id) };

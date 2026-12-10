@@ -1,0 +1,191 @@
+/* Indoor maps (indoor-view.js). Dark outlines everywhere so rooms read on any tile background;
+   body.big (large text) and body.hc (high contrast) are the page's own modes. */
+.leaflet-container {
+  --indoor-ink: var(--ink, #14213d);
+  --indoor-accent: var(--blue, #1a5fd0);
+  --indoor-accent-dark: #0b2a66;
+  --indoor-muted: #4a5568;
+}
+
+/* floor and open space */
+.indoor-floor { fill: #fbfaf6; fill-opacity: 0.94; stroke: #2b3442; stroke-width: 2px; }
+.indoor-floor.is-empty { fill: #ffffff; fill-opacity: 0.72; stroke-dasharray: 6 5; }
+.indoor-open { fill: #f3e6bf; fill-opacity: 1; stroke: #9a7a2a; stroke-width: 1px; }
+.indoor-line { fill: none; stroke: #8a6a1c; stroke-width: 3px; stroke-dasharray: 2 5; stroke-linecap: round; }
+.indoor-line.is-private { stroke: #8a8a8a; }
+
+/* rooms */
+.indoor-room { stroke: #23324a; stroke-width: 1.2px; fill-opacity: 1; cursor: pointer; }
+.indoor-room.is-room { fill: #dbe5f3; }
+.indoor-room.is-elevator { fill: #e2dbf3; }
+.indoor-room.is-toilet { fill: #d6eee3; }
+.indoor-room.is-stairs { stroke-width: 1.6px; } /* filled with a hatch pattern drawn by the view */
+.indoor-hatch-bg { fill: #efe9dc; }
+.indoor-hatch-line { stroke: #5c4a28; stroke-width: 1.6; }
+.indoor-room.is-selected { fill: var(--indoor-accent); stroke: var(--indoor-accent-dark); stroke-width: 3px; }
+.indoor-door { fill: #23324a; stroke: #fff; stroke-width: 1px; fill-opacity: 1; }
+
+/* labels and symbols: zero-size anchors, content centred on the point */
+.indoor-mark { width: 0 !important; height: 0 !important; background: none; border: 0; }
+.indoor-mark > * { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
+.indoor-mark.is-off { visibility: hidden; }
+.indoor-label-text {
+  white-space: nowrap; font: 600 12px/1.15 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+  color: var(--indoor-ink); background: rgba(255, 255, 255, 0.88); padding: 1px 3px; border-radius: 3px;
+  pointer-events: none;
+}
+.indoor-label.is-open .indoor-label-text { font-style: italic; font-weight: 500; background: rgba(255, 250, 235, 0.9); }
+.indoor-label.is-selected .indoor-label-text { background: var(--indoor-accent-dark); color: #fff; font-size: 13px; padding: 2px 5px; }
+.indoor-icon { display: block; width: 20px; height: 20px; color: var(--indoor-ink); background: #fff; border: 1.5px solid #23324a; border-radius: 5px; padding: 1px; box-sizing: border-box; pointer-events: none; }
+.indoor-icon svg { display: block; width: 100%; height: 100%; }
+.indoor-entrance .indoor-icon { color: #fff; background: #1e6b3f; border-color: #0f3d22; border-radius: 50%; width: 22px; height: 22px; padding: 2px; }
+.indoor-entrance.is-not-in .indoor-icon { background: #6b6f76; border-color: #2f3237; }
+.indoor-empty-text { white-space: nowrap; font: 600 14px/1.2 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; color: var(--indoor-ink); background: #fff; border: 1.5px dashed #2b3442; border-radius: 6px; padding: 4px 8px; }
+
+/* the way in */
+.indoor-route-casing { fill: none; stroke: #fff; stroke-width: 10px; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.95; }
+.indoor-route { fill: none; stroke: var(--indoor-accent); stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 1; }
+.indoor-route.is-partial { stroke-dasharray: 8 7; }
+.indoor-route-end .indoor-icon { width: 24px; height: 24px; color: var(--indoor-accent-dark); border: 0; background: transparent; padding: 0; }
+.indoor-route-end.is-change .indoor-icon { color: #7a4f00; }
+.indoor-dot { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--indoor-accent); border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px var(--indoor-accent-dark); }
+
+/* floor selector: a lift panel at the right edge */
+.indoor-floors {
+  display: flex; flex-direction: column; gap: 4px; padding: 4px; background: #fff;
+  max-height: 60vh; overflow-y: auto; border: 2px solid #23324a !important; border-radius: 10px !important;
+}
+.indoor-floor-btn {
+  min-width: 44px; min-height: 44px; border: 2px solid #23324a; border-radius: 8px; background: #fff;
+  color: #14213d; font: 700 17px/1 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; cursor: pointer; padding: 0 6px;
+}
+/* whose floors: the building's code over the word "Floor"; stays at the top when the buttons scroll */
+.indoor-floors-head {
+  position: sticky; top: -4px; z-index: 1; margin: -4px -4px 0; padding: 5px 4px 4px; background: #fff;
+  border-bottom: 1.5px solid #23324a; border-radius: 8px 8px 0 0; text-align: center; color: #14213d;
+  font: 12px/1.15 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+}
+.indoor-floors-code {
+  display: block; max-width: 68px; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 15px; font-weight: 800; letter-spacing: 0.01em;
+}
+.indoor-floors-word { display: block; font-weight: 600; color: var(--indoor-muted); }
+.indoor-floors-head.is-new { animation: indoor-head-new 1.4s ease-out; }
+@keyframes indoor-head-new { 0%, 35% { background: #ffd54a; } 100% { background: #fff; } }
+@media (prefers-reduced-motion: reduce) {
+  .indoor-floors-head.is-new { animation: none; background: #fff3c4; }
+}
+body.big .indoor-floors-head { font-size: 15px; }
+body.big .indoor-floors-code { font-size: 19px; max-width: 80px; }
+body.hc .indoor-floors-head { color: #000; border-bottom-color: #000; }
+body.hc .indoor-floors-word { color: #000; }
+body.hc .indoor-floors-head.is-new { animation: none; background: #ffd400; }
+.indoor-floor-btn.is-empty { border-style: dashed; color: var(--indoor-muted); font-weight: 600; }
+.indoor-floor-btn[aria-pressed="true"] { background: #14213d; color: #fff; border-style: solid; }
+.indoor-floor-btn:focus-visible { outline: 3px solid var(--indoor-accent); outline-offset: 2px; }
+
+/* where the data comes from */
+.indoor-note {
+  background: rgba(255, 255, 255, 0.96); color: #14213d; font: 13px/1.35 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+  padding: 6px 9px; border-radius: 8px; border: 1px solid #23324a; max-width: min(78vw, 360px);
+}
+
+/* large text */
+body.big .indoor-label-text { font-size: 15px; }
+body.big .indoor-label.is-selected .indoor-label-text { font-size: 16px; }
+body.big .indoor-icon { width: 26px; height: 26px; }
+body.big .indoor-entrance .indoor-icon { width: 28px; height: 28px; }
+body.big .indoor-floor-btn { min-width: 54px; min-height: 52px; font-size: 21px; }
+body.big .indoor-note { font-size: 16px; }
+body.big .indoor-empty-text { font-size: 17px; }
+
+/* high contrast: black on white, nothing pale on pale */
+body.hc .indoor-floor { fill: #fff; fill-opacity: 1; stroke: #000; stroke-width: 3px; }
+body.hc .indoor-open { fill: #ececec; stroke: #000; }
+body.hc .indoor-line { stroke: #000; }
+body.hc .indoor-room { stroke: #000; stroke-width: 2px; }
+body.hc .indoor-room.is-room, body.hc .indoor-room.is-elevator, body.hc .indoor-room.is-toilet { fill: #fff; }
+body.hc .indoor-hatch-bg { fill: #fff; }
+body.hc .indoor-hatch-line { stroke: #000; }
+body.hc .indoor-room.is-selected { fill: #0026b3; stroke: #000; stroke-width: 4px; }
+body.hc .indoor-label-text { background: #fff; color: #000; border: 1px solid #000; }
+body.hc .indoor-label.is-open .indoor-label-text { background: #fff; }
+body.hc .indoor-label.is-selected .indoor-label-text { background: #000; color: #fff; }
+body.hc .indoor-icon { color: #000; border-color: #000; border-width: 2px; }
+body.hc .indoor-route { stroke: #0026b3; stroke-width: 6px; }
+body.hc .indoor-route-casing { stroke: #ffd400; stroke-width: 12px; }
+body.hc .indoor-floors, body.hc .indoor-floor-btn { border-color: #000 !important; }
+body.hc .indoor-floor-btn { color: #000; }
+body.hc .indoor-floor-btn.is-empty { color: #000; }
+body.hc .indoor-floor-btn[aria-pressed="true"] { background: #000; color: #fff; }
+body.hc .indoor-note { border: 2px solid #000; background: #fff; color: #000; }
+
+/* rooms the plan does not cover: grey, unlabelled */
+.indoor-room.is-closed { fill: #cfd3d9; stroke: #6b7280; cursor: default; }
+body.hc .indoor-room.is-closed { fill: #9a9a9a; stroke: #000; }
+
+/* the stack button, at the top of the lift panel */
+.indoor-stack-btn {
+  min-width: 44px; min-height: 44px; border: 2px solid #23324a; border-radius: 8px; background: #fff; color: #14213d;
+  cursor: pointer; padding: 0; display: grid; place-items: center;
+}
+.indoor-stack-btn svg { width: 24px; height: 24px; display: block; }
+.indoor-stack-btn[aria-pressed="true"] { background: var(--indoor-accent-dark); color: #fff; border-color: var(--indoor-accent-dark); }
+.indoor-stack-btn:focus-visible { outline: 3px solid var(--indoor-accent); outline-offset: 2px; }
+body.big .indoor-stack-btn { min-width: 54px; min-height: 52px; }
+body.big .indoor-stack-btn svg { width: 30px; height: 30px; }
+body.hc .indoor-stack-btn { border-color: #000; color: #000; }
+body.hc .indoor-stack-btn[aria-pressed="true"] { background: #000; color: #fff; }
+
+/* all floors stacked: an overlay on the map, under the map's own controls */
+.indoor-stack { position: absolute; inset: 0; z-index: 900; background: rgba(243, 245, 249, 0.97); overflow: hidden; cursor: default; }
+.indoor-stack[hidden] { display: none; }
+.stk-svg { position: absolute; left: 0; top: 0; display: block; }
+.stk-floor { cursor: pointer; animation: stk-in 0.35s ease-out both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes stk-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.stk-plane { fill: #fff; fill-opacity: 0.9; stroke: #2b3442; stroke-width: 1.5px; }
+.stk-floor.is-current .stk-plane { stroke-width: 2.5px; }
+.stk-room { fill: #e4eaf3; stroke: #8391a6; stroke-width: 0.6px; }
+.stk-closed { fill: #d5d8dd; stroke: none; }
+.stk-steps { fill: #efe3c7; stroke: #9a7a2a; stroke-width: 0.6px; }
+.stk-stairs { fill: #c98a1d; stroke: #4a3a1c; stroke-width: 1.2px; }
+.stk-lift { fill: #6f55bf; stroke: #2f2166; stroke-width: 1.2px; }
+.stk-dest { fill: var(--indoor-accent); stroke: var(--indoor-accent-dark); stroke-width: 2px; }
+.stk-route-casing { fill: none; stroke: #fff; stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round; }
+.stk-route { fill: none; stroke: var(--indoor-accent); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; }
+.stk-route.is-partial { stroke-dasharray: 6 5; }
+.stk-rise-casing { stroke: #fff; stroke-width: 6px; stroke-linecap: round; }
+.stk-rise { stroke: var(--indoor-accent-dark); stroke-width: 3px; stroke-dasharray: 5 4; stroke-linecap: round; }
+.stk-start { fill: #1e6b3f; stroke: #fff; stroke-width: 2px; }
+.stk-dest-dot { fill: #fff; stroke: var(--indoor-accent-dark); stroke-width: 3px; }
+.stk-north line { stroke: #14213d; stroke-width: 2px; }
+.stk-north text { font: 700 12px -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; fill: #14213d; text-anchor: middle; }
+.stk-label {
+  position: absolute; left: 8px; transform: translateY(-50%); min-width: 44px; min-height: 44px; padding: 0 6px;
+  border: 2px solid #23324a; border-radius: 8px; background: #fff; color: #14213d; cursor: pointer;
+  font: 700 16px/1 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+}
+.stk-label.is-start { border-color: #1e6b3f; }
+.stk-label.is-dest { border-color: var(--indoor-accent-dark); box-shadow: inset 0 0 0 2px var(--indoor-accent); }
+.stk-label.is-current { background: #14213d; color: #fff; }
+.stk-label:focus-visible { outline: 3px solid var(--indoor-accent); outline-offset: 2px; }
+.stk-credit { position: absolute; left: 8px; right: 70px; bottom: 4px; margin: 0; font: 12px/1.3 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; color: #2b3442; }
+@media (prefers-reduced-motion: reduce) { .stk-floor { animation: none; } }
+body.big .stk-label { min-width: 56px; min-height: 52px; font-size: 21px; }
+body.big .stk-credit { font-size: 15px; }
+body.big .stk-north text { font-size: 15px; }
+body.hc .indoor-stack { background: #fff; }
+body.hc .stk-plane { fill: #fff; fill-opacity: 1; stroke: #000; stroke-width: 2.5px; }
+body.hc .stk-room { fill: #fff; stroke: #000; stroke-width: 0.8px; }
+body.hc .stk-closed { fill: #9a9a9a; }
+body.hc .stk-steps { fill: #fff; stroke: #000; stroke-dasharray: 2 2; }
+body.hc .stk-stairs { fill: #ffd400; stroke: #000; stroke-width: 1.6px; }
+body.hc .stk-lift { fill: #000; stroke: #000; }
+body.hc .stk-dest { fill: #0026b3; stroke: #000; stroke-width: 3px; }
+body.hc .stk-route { stroke: #0026b3; stroke-width: 4px; }
+body.hc .stk-route-casing, body.hc .stk-rise-casing { stroke: #ffd400; stroke-width: 8px; }
+body.hc .stk-rise { stroke: #000; }
+body.hc .stk-label { border-color: #000; color: #000; }
+body.hc .stk-label.is-current { background: #000; color: #fff; }
+body.hc .stk-credit, body.hc .stk-north text { color: #000; fill: #000; }
+body.hc .stk-north line { stroke: #000; }

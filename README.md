@@ -1,9 +1,10 @@
 # Seeya campus map
 
-An unofficial, student-built prototype of a campus map for the University of Toronto: find a classroom from a timetable code, somewhere to eat or study, what is on, and the way there on foot. It is not a University of Toronto page.
+An unofficial, student-built prototype of a campus map for the University of Toronto: the inside of the buildings that have a floor map (each floor, each numbered room, the way to it and the way out), a classroom from a timetable code, somewhere to eat or study, and the way there on foot. It is not a University of Toronto page.
 
 - What it is, where every fact comes from, and what it does not do: `ui/seeya-campus/about.html`
 - The map itself (best on a phone): `ui/seeya-campus/map.html`
+- Which buildings have an inside map, and which do not yet: `ui/seeya-campus/inside.html`
 - Convocation day: `ui/seeya-campus/index.html`
 
 This copy is plain files with no server behind it. Everything runs in the browser; nothing a visitor does is sent anywhere by this page. Map images are requested from OpenStreetMap's tile servers.

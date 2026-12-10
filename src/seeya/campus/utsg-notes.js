@@ -11,6 +11,7 @@
 export const READ_ON = "2026-12-07";
 
 const VIA = "read through a web tool";
+const DIRECT = "fetched and read directly";
 export const SOURCES = {
   codes: { org: "University of Toronto", title: "St. George Campus map 2019-20 (codes and building list)", url: "https://www.mie.utoronto.ca/wp-content/uploads/2019/11/3D_Map20190723.pdf" },
   tcard_contact: { org: "U of T TCard Services", title: "Contact us", url: "https://tcard.utoronto.ca/contact-us/", via: VIA },
@@ -21,9 +22,21 @@ export const SOURCES = {
   conv_family: { org: "U of T Office of Convocation", title: "Family & Friends", url: "https://www.registrar.utoronto.ca/convocation/family-friends/", via: VIA },
   safety: { org: "U of T Campus Safety", title: "Contact us", url: "https://www.campussafety.utoronto.ca/contact-us", via: "search excerpt" },
   osm: { org: "OpenStreetMap", title: "Map data", url: "https://www.openstreetmap.org/copyright" },
+  // everyday things (prayer rooms, lost and found): each page fetched and read on 2026-12-07
+  faith_spaces: { org: "University of Toronto Mississauga", title: "Spiritual & Faith Spaces (all three campuses)", url: "https://www.utm.utoronto.ca/utm-engage/interfaith-spirituality/spiritual-faith-spaces", via: DIRECT },
+  fs_lost: { org: "U of T Facilities & Services", title: "Lost & Found", url: "https://www.fs.utoronto.ca/lost-found", via: DIRECT },
 };
 
 const o = (zh, en, src) => ({ t: { zh, en }, basis: "official", src });
+
+/**
+ * One everyday thing a university page says is in a building (a microwave, a printer, a prayer room), as a
+ * service of its own: a place on the map and in search, anchored to the building. `kinds` say what it is
+ * for search and for the building's card; `floor` is the floor the page gives ("B" for below ground), or
+ * null when the page names a spot instead ("by the cashiers"). The English name ends with what the thing
+ * is, never a shop's name, because the place library drops a mapped shop whose name shares a service's last word.
+ */
+export const everyday = (id, kinds, anchor, names, where, floor, facts, more = {}) => ({ id, cats: ["everyday", ...kinds], everyday: kinds, anchor, names, where, floor, facts, ...more });
 
 // How a room number is usually read. True of most buildings here, promised by nobody.
 export const ROOM_RULE = {
@@ -82,6 +95,35 @@ export const SERVICES = [
     where: { zh: "Sandford Fleming 楼 1101 室，礼堂正南", en: "Room 1101, Sandford Fleming Building, directly south of the Hall" },
     facts: [o("没有票的来宾可以在这里看直播，全程无障碍。", "Guests without tickets can watch the live stream here. The room is fully accessible.", ["conv_family", "conv_map"])],
   },
+  // ---- everyday things: only those whose page says which building and which room, floor or spot (read 2026-12-07)
+  everyday("uoft-s-pray-falconer", ["prayer"], { code: "FH" },
+    { zh: "Falconer Hall（法学院）：多信仰祈祷室", en: "Falconer Hall (Law): multi-faith room" },
+    { zh: "地下一层 20 室", en: "Basement, room 20" }, "B",
+    [o("法学院的多信仰祈祷室在 Falconer Hall 地下一层 20 室。门锁密码在法学院前台问。", "The Faculty of Law's multi-faith room is in the basement of Falconer Hall, room 20. The code for the door is given at the reception office.", ["faith_spaces"])]),
+  everyday("uoft-s-pray-pharmacy", ["prayer"], { code: "PB" },
+    { zh: "Leslie Dan 药学楼：多信仰祈祷室", en: "Leslie Dan Pharmacy Building: multi-faith rooms" },
+    { zh: "地下一层 B220 和 B222", en: "Basement, rooms B220 and B222" }, "B",
+    [o("在 144 College St.，Queen's Park 地铁站旁边。祈祷室在地下一层 B220 和 B222，每间最多五个人。", "At 144 College St., next to Queen's Park subway station. The multi-faith spaces are in the basement, rooms B220 and B222; each holds up to five people.", ["faith_spaces"])]),
+  everyday("uoft-s-pray-oise", ["prayer"], { code: "OI" },
+    { zh: "OISE：多信仰祈祷室", en: "OISE: multi-faith room" },
+    { zh: "四楼 4-409 室", en: "4th floor, room 4-409" }, "4",
+    [o("OISE 四楼 4-409 室，大楼开门的时间都开，能坐 10 到 15 个人，铺地毯，有隔断。", "On the 4th floor of OISE, room 4-409. It is open during regular building hours and holds 10 to 15 people; carpeted, with a partition.", ["faith_spaces"])]),
+  everyday("uoft-s-pray-emmanuel", ["prayer"], { code: "EM" },
+    { zh: "Emmanuel College：祈祷室", en: "Emmanuel College: prayer room" },
+    { zh: "地下一层 EM005 室", en: "Lower level, room EM005" }, "B",
+    [o("Emmanuel College 地下一层 EM005 室（法学院对面），在 Victoria College 校园里。穆斯林祈祷专门留出的时间：周一到周五 12:30 到 15:00，15:30 到 20:00。", "Room EM005, on the lower level of Emmanuel College (across the street from the Faculty of Law), on the Victoria College campus. Times kept for Muslim prayer: Monday to Friday, 12:30 to 3 p.m. and 3:30 to 8 p.m.", ["faith_spaces"])]),
+  everyday("uoft-s-pray-bahen", ["prayer"], { code: "BA" },
+    { zh: "Bahen Centre：多信仰祈祷空间", en: "Bahen Centre: multi-faith space" },
+    { zh: "Megabits Café 旁边", en: "Beside Megabits Café" }, null,
+    [o("在 Megabits Café 旁边，是一块开放的空间，有垫子，能容 20 到 30 人，大楼开门的时间都开。", "Beside Megabits Café: an open space with mats provided, for 20 to 30 people, open during regular building hours.", ["faith_spaces"])]),
+  everyday("uoft-s-lostfound", ["lostfound"], { near: "w62003841" },
+    { zh: "St. George 失物招领", en: "St. George lost and found" },
+    { zh: "33 Ursula Franklin St. 四楼，4027 室门外", en: "33 Ursula Franklin St., 4th floor, outside room 4027" }, "4",
+    [
+      o("St. George 校区的失物招领在 33 Ursula Franklin St. 四楼，4027 室门外，敲门就有人。", "The St. George campus lost and found office is on the fourth floor of 33 Ursula Franklin St., outside room 4027. Knock on the door for assistance.", ["fs_lost"]),
+      o("捡到东西：周一或周五 10:00 到 15:00 送到 4027 室。", "Found something? Drop it off at room 4027 on Monday or Friday between 10 a.m. and 3 p.m.", ["fs_lost"]),
+      { t: { zh: "开放地图上 33 号这栋楼没有名字，所以地图上的点落在旁边约 50 米的 University Substation。", en: "The open map has no name for the building at 33 Ursula Franklin Street, so the point on this map is the University Substation beside it, about 50 m away." }, basis: "osm", src: ["osm"] },
+    ], { approx: true }),
 ];
 
 // Photo spots and places to eat that the university itself lists for convocation days (Fall 2026).
@@ -127,23 +169,43 @@ export const SAFETY = {
 // plus the ones people type anyway. `kinds` are OpenStreetMap place kinds.
 export const INTENTS = [
   { id: "safety", urgent: true, words: ["मदद", "पीछा", "ਡਰ", "ਮਦਦ", "害怕", "危险", "跟踪", "跟着我", "尾随", "报警", "救命", "骚扰", "unsafe", "scared", "afraid", "following me", "followed", "harass", "danger", "emergency", "help me", "j'ai peur", "danger", "डर", "खतरा", "무서", "위험", "怖い"] },
-  { id: "food", icon: "🍜", name: { zh: "吃的", en: "Food" }, kinds: ["restaurant", "fast_food", "food_court"], words: ["खाने", "रेस्टोरेंट", "ਰੈਸਟੋਰੈਂਟ", "饿", "吃", "饭", "餐厅", "午饭", "晚饭", "food", "eat", "hungry", "restaurant", "lunch", "dinner", "manger", "faim", "खाना", "भूख", "ਭੁੱਖ", "ਖਾਣਾ", "배고", "밥", "먹", "お腹", "食べ", "ご飯"] },
+  { id: "food", icon: "🍜", name: { zh: "吃的", en: "Food" }, kinds: ["restaurant", "fast_food", "food_court"], hint: "food", words: ["खाने", "रेस्टोरेंट", "ਰੈਸਟੋਰੈਂਟ", "饿", "吃", "饭", "餐厅", "午饭", "晚饭", "food", "eat", "hungry", "restaurant", "lunch", "dinner", "manger", "faim", "खाना", "भूख", "ਭੁੱਖ", "ਖਾਣਾ", "배고", "밥", "먹", "お腹", "食べ", "ご飯"] },
   { id: "bubbletea", icon: "🧋", name: { zh: "奶茶", en: "Bubble tea" }, kinds: ["cafe"], cuisines: ["bubble_tea", "tea"], words: ["奶茶", "珍珠", "bubble tea", "boba", "버블티", "タピオカ"] },
   { id: "coffee", icon: "☕", name: { zh: "咖啡", en: "Coffee" }, kinds: ["cafe"], words: ["कैफ़े", "कैफे", "咖啡", "coffee", "cafe", "café", "tea", "कॉफी", "चाय", "커피", "コーヒー"] },
-  { id: "library", icon: "📖", name: { zh: "图书馆 · 自习", en: "Library · study" }, kinds: ["library"], words: ["लाइब्रेरी", "ਲਾਇਬ੍ਰੇਰੀ", "图书馆", "自习", "library", "study", "bibliothèque", "पुस्तकालय", "도서관", "図書館"] },
+  { id: "library", icon: "📖", name: { zh: "图书馆 · 自习", en: "Library · study" }, kinds: ["library"], cats: ["study", "studyroom"], hint: "study", words: ["लाइब्रेरी", "ਲਾਇਬ੍ਰੇਰੀ", "图书馆", "自习", "library", "study", "bibliothèque", "पुस्तकालय", "도서관", "図書館"] },
   { id: "books", icon: "📚", name: { zh: "书店", en: "Bookstore" }, kinds: ["shop_books"], services: ["uoft-s-bookstore"], words: ["बुकस्टोर", "书店", "课本", "教材", "bookstore", "textbook", "book store", "librairie", "किताब"] },
   { id: "tcard", icon: "🪪", name: { zh: "TCard", en: "TCard" }, services: ["uoft-s-tcard"], words: ["tcard", "t-card", "t card", "学生卡", "学生证", "student card", "carte étudiante"] },
   { id: "registrar", icon: "🗂️", name: { zh: "Registrar", en: "Registrar" }, pointer: "registrar", services: ["uoft-s-registrar"], words: ["registrar", "教务", "注册办", "registraire"] },
   { id: "timetable", pointer: "timetable", words: ["课表", "我的课", "哪间教室", "timetable", "my class", "where is my class", "schedule", "horaire"] },
   { id: "pharmacy", icon: "💊", name: { zh: "药店", en: "Pharmacy" }, kinds: ["pharmacy"], words: ["फार्मेसी", "दवाई", "药店", "买药", "pharmacy", "drugstore", "pharmacie", "दवा"] },
   { id: "bank", icon: "🏦", name: { zh: "银行 · 取钱", en: "Bank · cash" }, kinds: ["bank", "atm"], words: ["बैंक", "एटीएम", "ਬੈਂਕ", "银行", "取钱", "取现", "atm", "bank", "cash", "banque"] },
-  { id: "print", icon: "🖨️", name: { zh: "打印", en: "Printing" }, kinds: ["shop_copyshop"], words: ["打印", "复印", "print", "photocopy", "copy shop", "imprimer"] },
+  { id: "print", icon: "🖨️", name: { zh: "打印", en: "Printing" }, kinds: ["shop_copyshop"], cats: ["print"], hint: "printer", everyday: true, words: ["打印", "复印", "打印机", "扫描", "print", "printer", "printing", "photocopy", "copy shop", "scanner", "imprimer"] },
   { id: "subway", icon: "🚇", name: { zh: "地铁站", en: "Subway" }, transit: true, words: ["सबवे", "ਸਬਵੇ", "ਮੈਟਰੋ", "地铁", "subway", "ttc", "metro", "métro", "मेट्रो", "지하철", "地下鉄"] },
   { id: "gym", icon: "🏋️", name: { zh: "健身", en: "Gym" }, kinds: ["fitness_centre", "sports_centre"], words: ["जिम", "健身", "gym", "fitness", "athletic"] },
   { id: "residence", icon: "🛏️", name: { zh: "宿舍", en: "Residences" }, cat: "residence", words: ["宿舍", "dorm", "dormitory", "residence", "résidence", "हॉस्टल", "기숙사", "寮"] },
-  { id: "washroom", icon: "🚻", name: { zh: "洗手间", en: "Washroom" }, kinds: ["toilets"], words: ["वॉशरूम", "टॉयलेट", "बाथरूम", "ਵਾਸ਼ਰੂਮ", "ਟਾਇਲਟ", "厕所", "洗手间", "卫生间", "washroom", "toilet", "bathroom", "restroom", "toilettes", "शौचालय", "화장실", "トイレ"] },
+  { id: "washroom", icon: "🚻", name: { zh: "洗手间", en: "Washroom" }, kinds: ["toilets"], cats: ["washroom"], hint: "washroom", everyday: true, words: ["वॉशरूम", "टॉयलेट", "बाथरूम", "ਵਾਸ਼ਰੂਮ", "ਟਾਇਲਟ", "厕所", "洗手间", "卫生间", "washroom", "toilet", "bathroom", "restroom", "toilettes", "शौचालय", "화장실", "トイレ"] },
   { id: "flowers", icon: "💐", services: ["uoft-s-flowers"], words: ["领花", "买花", "鲜花", "flowers", "bouquet", "fleurs"] },
   { id: "gifts", icon: "🎁", services: ["uoft-s-bookstore", "uoft-s-alumni-booth"], words: ["纪念品", "相框", "礼物", "泰迪", "摊", "frames", "gift", "souvenir", "teddy", "booth", "stall"] },
+  // Everyday things: what the university's pages say is in a building, then what students said (`hint` is the
+  // kind of student note that answers the same need). `everyday` asks for a list even when no official one is known.
+  { id: "microwave", everyday: true, name: { zh: "微波炉", en: "Microwaves" }, cats: ["microwave"], hint: "microwave", words: ["微波炉", "热饭", "热一下", "加热", "microwave", "heat up", "heat my"] },
+  { id: "water", everyday: true, name: { zh: "接水的地方", en: "Water refill" }, kinds: ["drinking_water"], cats: ["water"], hint: "water", words: ["接水", "装水", "饮水", "喝水", "饮水机", "water", "water fountain", "refill", "drinking water", "bottle filling"] },
+  { id: "quietstudy", everyday: true, name: { zh: "安静自习", en: "Quiet study" }, cats: ["study"], hint: "quiet", words: ["安静", "安静的地方", "安静自习", "quiet study", "quiet place", "quiet spot", "silent study", "somewhere quiet"] },
+  { id: "studyrooms", everyday: true, name: { zh: "小组自习室", en: "Group study rooms" }, cats: ["studyroom"], hint: "study", words: ["小组讨论室", "讨论室", "自习室", "小组自习", "study room", "group study", "group room"] },
+  { id: "prayer", everyday: true, name: { zh: "祈祷室 · 安静室", en: "Prayer and quiet rooms" }, cats: ["prayer"], words: ["祈祷", "祷告", "礼拜", "冥想", "祈祷室", "prayer", "pray", "meditation", "multifaith", "quiet room", "reflection room", "reflection bay"] },
+  { id: "health", everyday: true, name: { zh: "看病", en: "Health clinic" }, cats: ["health"], words: ["看病", "医生", "诊所", "校医", "生病", "不舒服", "health", "doctor", "clinic", "nurse", "sick", "wellness", "counselling", "counseling"] },
+  { id: "lostfound", everyday: true, name: { zh: "失物招领", en: "Lost and found" }, cats: ["lostfound"], words: ["失物招领", "失物", "丢了东西", "东西丢了", "捡到", "lost and found", "lost found", "lost item", "lost my", "found something"] },
+  { id: "help", everyday: true, name: { zh: "服务台", en: "Help desk" }, cats: ["help"], words: ["服务台", "问讯处", "咨询台", "help desk", "service desk", "information desk", "it help", "askme"] },
+  { id: "outlets", everyday: true, name: { zh: "插座", en: "Outlets" }, cats: ["outlets"], hint: "outlets", words: ["插座", "充电", "outlet", "charging", "charge my", "plug"] },
+  { id: "lactation", everyday: true, name: { zh: "哺乳室", en: "Lactation rooms" }, cats: ["lactation"], words: ["哺乳", "喂奶", "吸奶", "哺乳室", "lactation", "breastfeeding", "breastfeed", "chestfeeding", "nursing room", "infant feeding", "pumping"] },
+  // From the university's own campus map (src/seeya/campus/uni.js): safety things, and the kinds of washroom it lists.
+  // `overUrgent`: a name that holds a word of the safety list ("emergency phone") is this thing, not the safety card.
+  { id: "aed", everyday: true, name: { zh: "AED（自动体外除颤器）", en: "AED (defibrillator)" }, cats: ["aed"], words: ["aed", "aeds", "defibrillator", "defib", "除颤器", "除颤仪", "心脏除颤", "除顫器", "除顫儀", "défibrillateur", "डिफिब्रिलेटर", "ਡੀਫਿਬ੍ਰਿਲੇਟਰ", "제세동기", "除細動器"] },
+  { id: "ephone", everyday: true, overUrgent: true, name: { zh: "紧急电话", en: "Emergency phones" }, cats: ["ephone"], words: ["emergency phone", "emergency telephone", "blue light phone", "blue phone", "code blue", "紧急电话", "緊急電話", "téléphone durgence", "आपातकालीन फ़ोन", "ਐਮਰਜੈਂਸੀ ਫ਼ੋਨ", "비상전화", "비상 전화", "非常電話"] },
+  { id: "shelter", everyday: true, overUrgent: true, name: { zh: "紧急避难点", en: "Emergency shelter points" }, cats: ["shelter"], words: ["shelter", "shelter point", "emergency shelter", "避难", "避难点", "避難", "避難點", "abri", "आश्रय", "ਆਸਰਾ", "대피", "대피소", "避難所"] },
+  { id: "babychange", everyday: true, name: { zh: "换尿布台", en: "Baby change stations" }, cats: ["babychange"], words: ["baby change", "babychange", "changing table", "change table", "diaper", "nappy", "换尿布", "尿布台", "尿布", "換尿布", "table à langer", "डायपर", "ਡਾਇਪਰ", "기저귀", "おむつ"] },
+  { id: "washroomacc", everyday: true, name: { zh: "无障碍洗手间", en: "Accessible washrooms" }, cats: ["washroom-acc"], words: ["accessible washroom", "accessible toilet", "accessible bathroom", "accessible restroom", "wheelchair washroom", "wheelchair toilet", "无障碍洗手间", "无障碍厕所", "无障碍卫生间", "無障礙洗手間", "無障礙廁所", "toilettes accessibles", "장애인 화장실", "多目的トイレ"] },
+  { id: "washroomag", everyday: true, name: { zh: "性别友好 · 单人洗手间", en: "Gender-neutral and single-user washrooms" }, cats: ["washroom-ag"], words: ["性别友好", "性别中立", "单人洗手间", "单人厕所", "性別友善", "單人洗手間", "all gender", "allgender", "gender neutral", "genderneutral", "single user", "singleuser", "single stall", "toilettes non genrées", "성중립", "オールジェンダー"] },
   { id: "photo", icon: "📷", name: { zh: "拍照的地方", en: "Photo spots" }, cat: "photo", words: ["拍照", "照相", "合影", "photo", "picture", "pictures"] },
   { id: "ceremony", icon: "🎓", link: "ceremony", words: ["毕业典礼", "典礼", "convocation", "graduation", "collation des grades"] },
 ];
@@ -158,6 +220,10 @@ export const TASTES = [
   { id: "indian", name: { zh: "印度菜", en: "Indian" }, cuisines: ["indian", "curry"], words: ["印度", "咖喱", "indian", "curry", "biryani", "dosa", "भारतीय", "ਭਾਰਤੀ", "देसी"] },
   { id: "halal", name: { zh: "清真", en: "Halal" }, diet: "halal", cuisines: ["shawarma", "kebab", "middle_eastern", "lebanese"], words: ["清真", "halal", "हलाल", "حلال"] },
   { id: "vegetarian", name: { zh: "素的", en: "Vegetarian" }, diet: "vegetarian", altDiet: "vegan", words: ["素", "素食", "vegetarian", "vegan", "veggie", "végétarien", "शाकाहारी"] },
+  // the university's map lists these three as layers of its own (src/seeya/campus/uni.js puts them on each place's diet)
+  { id: "vegan", name: { zh: "纯素", en: "Vegan" }, diet: "vegan", words: ["纯素", "全素", "純素", "plant based", "plantbased"] },
+  { id: "glutenfree", name: { zh: "无麸质", en: "Gluten-free" }, diet: "gluten_free", words: ["无麸质", "無麩質", "gluten free", "glutenfree", "gluten", "celiac", "coeliac", "sans gluten", "글루텐", "グルテン"] },
+  { id: "kosher", name: { zh: "犹太洁食", en: "Kosher" }, diet: "kosher", words: ["犹太洁食", "洁食", "猶太潔食", "潔食", "kosher", "casher", "cachère", "코셔", "コーシャ"] },
   { id: "pizza", name: { zh: "披萨", en: "Pizza" }, cuisines: ["pizza", "italian"], words: ["披萨", "比萨", "意大利", "pizza", "italian", "pasta"] },
   { id: "burger", name: { zh: "汉堡 · 炸鸡", en: "Burgers · chicken" }, cuisines: ["burger", "chicken", "american"], words: ["汉堡", "炸鸡", "burger", "fried chicken", "chicken"] },
   { id: "sandwich", name: { zh: "三明治 · 轻食", en: "Sandwiches · light" }, cuisines: ["sandwich", "salad", "pita", "bakery"], words: ["三明治", "沙拉", "轻食", "sandwich", "salad", "light"] },

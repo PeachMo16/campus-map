@@ -1,6 +1,6 @@
 // A small shared helper of the campus map.
 
-const ID = /^[a-z0-9][a-z0-9-]{0,39}$/i;
+const ID = /^[a-z0-9][a-z0-9-]{0,63}$/i;
 
 export function encodeShare({ at, t, code }) {
   if (!ID.test(at ?? "")) throw new Error("bad place id");
