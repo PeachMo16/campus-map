@@ -5462,8 +5462,10 @@ map.on("contextmenu", (e) => {
 // ---------- start ----------
 
 const params = new URLSearchParams(location.hash.replace(/^#/, ""));
-if (!(await useLang(params.get("lang") ?? state.lang))) await useLang("zh");
-if (params.get("lang") && state.lang === params.get("lang")) { state.welcomed = true; save(); } // a link that names a language has already chosen one
+// a link may name its language after "#" or, as the other pages of this site do, after "?"
+const linkLang = params.get("lang") ?? new URLSearchParams(location.search).get("lang");
+if (!(await useLang(linkLang ?? state.lang))) await useLang("zh");
+if (linkLang && state.lang === linkLang) { state.welcomed = true; save(); } // a link that names a language has already chosen one
 applyPrefs();
 renderTop();
 renderSearchShell();
