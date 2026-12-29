@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1544" height="586" viewBox="0 0 1544 586" role="img">
+<title>Room 204 by the west entrance and by the east entrance</title>
+<style>text{font-family:Arial,sans-serif}svg{font:bold 33px Arial,sans-serif}
+.scene{display:block;width:100%;height:auto;font:700 19px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#172b55}
+.scene text{text-anchor:middle}
+.scene .mini{font-family:monospace;font-weight:700;letter-spacing:1px;font-size:17px}
+.scene .corridor{fill:none;stroke:#afbeaa;stroke-width:5;stroke-dasharray:3 10;stroke-linecap:round}
+.scene .mainPath{fill:none;stroke:#115cce;stroke-width:10;stroke-linejoin:round;stroke-linecap:round}
+.scene .cut{stroke:#fff;stroke-width:17}
+.scene .dots{stroke:#c4e8ff;stroke-width:3;stroke-dasharray:2 22;}
+.scene .disabled{opacity:.45}
+.scene .fault{display:none}
+.scene .off .fault{display:inline}
+.scene .off .car{opacity:.38}
+</style>
+<rect width="1544" height="586" fill="#f5f8ff"/>
+<g transform="translate(10 10)">
+    <g class="scene">
+        <title id="w-description">Route from a tram stop to Room 204</title>
+        <defs>
+          <linearGradient id="w-evening" x2="0" y2="1">
+            <stop stop-color="#263580"/><stop offset=".26" stop-color="#6468b4"/>
+            <stop offset=".56" stop-color="#b1b6e0"/><stop offset=".85" stop-color="#ffda96"/>
+          </linearGradient>
+          <radialGradient id="w-haze"><stop stop-color="#ffde89" stop-opacity=".65"/><stop offset="1" stop-color="#ffce7a" stop-opacity="0"/></radialGradient>
+          <pattern id="w-brick" width="24" height="12" patternUnits="userSpaceOnUse">
+            <rect width="24" height="12" fill="#bd827b"/>
+            <path d="M0 0H24 M0 6H24 M12 0V6 M0 6V12" fill="none" stroke="#d6a09c" stroke-width="1"/>
+          </pattern>
+          <pattern id="w-lawn" width="52" height="36" patternUnits="userSpaceOnUse"><path d="M17 22l3 5 2-6 2 5 3-4" stroke="#869eca" stroke-width="2" fill="none"/></pattern>
+          <g id="w-oak">
+            <path d="M-37-36c-5-13-1-29 9-34-3-32 38-44 48-13 20-2 28 21 18 35 13 30-21 45-40 29-21 16-49 0-35-17Z" fill="#425da0"/>
+            <path d="M-34-50c-12-27 4-41 16-41 7-24 41-20 42 10 21 0 16 30 5 30-19 2-20-6-34 6s-21 8-29-5Z" fill="#7e9cc7"/>
+            <path d="M0 2v-70m0 39-17-22m17 13 15-18" fill="none" stroke="#344573" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <g id="w-cloud" fill="#eef6ff"><path d="M0 0a16 16 0 0 1 16-16 25 25 0 0 1 48-3A20 20 0 0 1 87 0Z"/></g>
+          <g id="w-window">
+            <rect width="34" height="46" rx="3" fill="#78a1cf" stroke="#486292" stroke-width="3"/>
+            <path d="M2 2h24L2 29ZM7 44 31 19v8L15 44Z" fill="#c6e4ff"/>
+            <path d="M17 1v44M0 21h34" fill="none" stroke="#fff4db" stroke-width="3"/>
+          </g>
+          <g id="w-lift">
+            <rect x="-33" y="-75" width="66" height="222" rx="5" fill="#b8cde7" stroke="#667eac" stroke-width="3"/>
+            <g class="liftBody">
+              <rect x="-25" y="41" width="50" height="60" fill="#7195bd" stroke="#304879" stroke-width="3"/>
+              <path d="M0 42v58" stroke="#304879" stroke-width="3"/>
+              <path d="M-14-31v-23m-7 7 7-7 7 7m21-7v23m-7-7 7 7 7-7" fill="none" stroke="#263e78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+        </defs>
+        <!-- Sky, distant roofs and lawn -->
+        <rect width="752" height="480" fill="url(#w-evening)"/>
+        <circle cx="654" cy="58" r="93" fill="url(#w-haze)"/>
+        <path fill="#ffe9b6" d="M21 15h3v3h-3zM149 33h3v3h-3zM243 18h3v3h-3zM398 16h2v2h-2zM488 29h2v2h-2zM596 36h3v3h-3zM719 23h3v3h-3zM38 100h3v3h-3z"/>
+        <path d="M180 15v14m-7-7h14M566 5v11m-5-6h10M731 106v14m-7-7h14" stroke="#fff3d9" stroke-width="3"/>
+        <circle cx="654" cy="58" r="35" fill="#ffdb89"/>
+        <use xlink:href="#w-cloud" x="53" y="63"/><use xlink:href="#w-cloud" transform="translate(595 88) scale(1.25)"/>
+        <path d="M515 33q7-6 14 1 4-10 15-9M544 54q7-6 14 1 5-8 15-9" fill="none" stroke="#cedaff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M0 240h50v-46h22v-12h13v12h23v-38h53v109h543v-84h17v-18h30v191H0Z" fill="#768cc1"/>
+        <rect y="300" width="752" height="180" fill="#adbfdd"/>
+        <rect y="300" width="752" height="180" fill="url(#w-lawn)"/>
+        <path d="M0 427H752M204 427V356M628 427V356" stroke="#dce7fe" stroke-width="34" fill="none"/>
+        <use xlink:href="#w-oak" transform="translate(48 280) scale(1.1)"/>
+        <use xlink:href="#w-oak" transform="translate(105 268) scale(.88)"/>
+        <use xlink:href="#w-oak" transform="translate(723 347) scale(1.2)"/>
+        <!-- A building cutaway. Both entrance paths lead to an upper corridor. -->
+        <rect x="138" y="102" width="544" height="270" rx="4" fill="#465e8f" opacity=".45"/>
+        <rect x="130" y="94" width="548" height="267" fill="url(#w-brick)" stroke="#734e63" stroke-width="3"/>
+        <path d="M118 99l37-45h492l42 45Z" fill="#384d8b" stroke="#213769" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M127 90h554" stroke="#6782bb" stroke-width="4"/>
+        <rect x="302" y="35" width="196" height="50" rx="6" fill="#ffe394" stroke="#1f3877" stroke-width="3"/>
+        <text class="mini" id="w-hall" x="400" y="66">ATLAS HALL</text>
+        <g fill="#fff2ce" stroke="#b0795e" stroke-width="2">
+          <rect x="144" y="114" width="521" height="108"/>
+          <rect x="144" y="239" width="521" height="105"/>
+        </g>
+        <use xlink:href="#w-window" x="256" y="127"/><use xlink:href="#w-window" x="316" y="127"/>
+        <use xlink:href="#w-window" x="527" y="127"/>
+        <rect x="400" y="119" width="96" height="62" rx="5" fill="#2b4c91"/>
+        <text x="448" y="145" fill="white" id="w-roomName">ROOM</text>
+        <text x="448" y="171" font-size="26" fill="#ffe59d">204</text>
+        <path d="M388 240v104h179V240" fill="#f0dba8" stroke="#b49162" stroke-width="3"/>
+        <use xlink:href="#w-window" x="419" y="253"/><use xlink:href="#w-window" x="494" y="253"/>
+        <path d="M439 321h70l-7 19h-56Z" fill="#b26543"/>
+        <path d="M472 324q-30-4-28-25 22 0 28 25-12-38 9-45 6 22-9 45 3-28 32-25-4 22-32 25Z" fill="#468664"/>
+        <g id="w-steps" class="disabled"><path d="M252 305h12v-15h12v-15h12v-16h12v-16h12v-16h12v-16h12v-16" fill="none" stroke="#607a71" stroke-width="6"/>
+          <path d="M252 282 321 193" stroke="#607a71" stroke-width="3"/>
+        </g>
+        <g id="w-west" transform="translate(204 194)"><use class="car" xlink:href="#w-lift"/><g class="fault"><rect x="-29" y="-65" width="58" height="48" rx="6" fill="#ac3b27"/><path d="M-12-53 12-29M-12-29 12-53" stroke="white" stroke-width="5" stroke-linecap="round"/></g></g>
+        <g id="w-east" transform="translate(628 194)"><use class="car" xlink:href="#w-lift"/><g class="fault"><rect x="-29" y="-65" width="58" height="48" rx="6" fill="#ac3b27"/><path d="M-12-53 12-29M-12-29 12-53" stroke="white" stroke-width="5" stroke-linecap="round"/></g></g>
+        <g transform="translate(60 142)"><rect width="64" height="38" rx="18" fill="#213e80"/><text fill="#fff" x="32" y="26" id="w-upper">L2</text></g>
+        <g transform="translate(60 268)"><rect width="64" height="38" rx="18" fill="#213e80"/><text fill="#fff" x="32" y="26" id="w-lower">L1</text></g>
+        <g fill="#586fa4" stroke="#213769" stroke-width="3"><path d="M181 361v-31h46v31Z"/><path d="M605 361v-31h46v31Z"/></g>
+        <path class="corridor" d="M86 427H628V194H204V427M204 308H251L336 194"/>
+        <path d="M86 427L204 427L204 360L204 308L204 194L336 194L448 194" class="mainPath cut"/><path d="M86 427L204 427L204 360L204 308L204 194L336 194L448 194" class="mainPath "/><path d="M86 427L204 427L204 360L204 308L204 194L336 194L448 194" class="mainPath dots"/>
+        <g fill="#fffcf0" stroke="#8c987e" stroke-width="2">
+          <rect x="235" y="368" width="142" height="34" rx="9"/><rect x="458" y="368" width="142" height="34" rx="9"/>
+        </g>
+        <text id="w-westName" x="306" y="392">West door</text><text id="w-eastName" x="529" y="392">East door</text>
+        <g transform="translate(12 314)">
+          <path d="M0 63h127" stroke="#426b59" stroke-width="5"/>
+          <path d="M43 6l20-15L83 6M47-10h32" stroke="#38594f" stroke-width="3" fill="none"/>
+          <rect x="6" y="6" width="114" height="53" rx="11" fill="#cf563b" stroke="#8c4b3b" stroke-width="3"/>
+          <rect x="11" y="14" width="104" height="18" rx="3" fill="#f7e5bd"/>
+          <path d="M32 14v18m21-18v18m21-18v18m21-18v18" stroke="#ad4e39" stroke-width="4"/>
+          <circle cx="28" cy="58" r="7" fill="#35483e"/><circle cx="98" cy="58" r="7" fill="#35483e"/>
+          <path d="M7 42h112" stroke="#ffdb8d" stroke-width="4"/>
+          <circle cx="111" cy="49" r="4" fill="#fff8dc"/>
+        </g>
+        <text id="w-station" x="80" y="404">Tram stop</text>
+      </g>
+    <rect width="752" y="480" height="86" fill="#1b3973"/>
+    <text x="25" y="535" fill="#f5f8ff">Both lifts running</text>
+    <text x="723" y="535" text-anchor="end" fill="#ffda80">09:54 → 09:59</text>
+  </g>
+<g transform="translate(782 10)">
+    <g class="scene">
+        <title id="e-description">Route from a tram stop to Room 204</title>
+        <defs>
+          <linearGradient id="e-evening" x2="0" y2="1">
+            <stop stop-color="#263580"/><stop offset=".26" stop-color="#6468b4"/>
+            <stop offset=".56" stop-color="#b1b6e0"/><stop offset=".85" stop-color="#ffda96"/>
+          </linearGradient>
+          <radialGradient id="e-haze"><stop stop-color="#ffde89" stop-opacity=".65"/><stop offset="1" stop-color="#ffce7a" stop-opacity="0"/></radialGradient>
+          <pattern id="e-brick" width="24" height="12" patternUnits="userSpaceOnUse">
+            <rect width="24" height="12" fill="#bd827b"/>
+            <path d="M0 0H24 M0 6H24 M12 0V6 M0 6V12" fill="none" stroke="#d6a09c" stroke-width="1"/>
+          </pattern>
+          <pattern id="e-lawn" width="52" height="36" patternUnits="userSpaceOnUse"><path d="M17 22l3 5 2-6 2 5 3-4" stroke="#869eca" stroke-width="2" fill="none"/></pattern>
+          <g id="e-oak">
+            <path d="M-37-36c-5-13-1-29 9-34-3-32 38-44 48-13 20-2 28 21 18 35 13 30-21 45-40 29-21 16-49 0-35-17Z" fill="#425da0"/>
+            <path d="M-34-50c-12-27 4-41 16-41 7-24 41-20 42 10 21 0 16 30 5 30-19 2-20-6-34 6s-21 8-29-5Z" fill="#7e9cc7"/>
+            <path d="M0 2v-70m0 39-17-22m17 13 15-18" fill="none" stroke="#344573" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <g id="e-cloud" fill="#eef6ff"><path d="M0 0a16 16 0 0 1 16-16 25 25 0 0 1 48-3A20 20 0 0 1 87 0Z"/></g>
+          <g id="e-window">
+            <rect width="34" height="46" rx="3" fill="#78a1cf" stroke="#486292" stroke-width="3"/>
+            <path d="M2 2h24L2 29ZM7 44 31 19v8L15 44Z" fill="#c6e4ff"/>
+            <path d="M17 1v44M0 21h34" fill="none" stroke="#fff4db" stroke-width="3"/>
+          </g>
+          <g id="e-lift">
+            <rect x="-33" y="-75" width="66" height="222" rx="5" fill="#b8cde7" stroke="#667eac" stroke-width="3"/>
+            <g class="liftBody">
+              <rect x="-25" y="41" width="50" height="60" fill="#7195bd" stroke="#304879" stroke-width="3"/>
+              <path d="M0 42v58" stroke="#304879" stroke-width="3"/>
+              <path d="M-14-31v-23m-7 7 7-7 7 7m21-7v23m-7-7 7 7 7-7" fill="none" stroke="#263e78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+        </defs>
+        <!-- Sky, distant roofs and lawn -->
+        <rect width="752" height="480" fill="url(#e-evening)"/>
+        <circle cx="654" cy="58" r="93" fill="url(#e-haze)"/>
+        <path fill="#ffe9b6" d="M21 15h3v3h-3zM149 33h3v3h-3zM243 18h3v3h-3zM398 16h2v2h-2zM488 29h2v2h-2zM596 36h3v3h-3zM719 23h3v3h-3zM38 100h3v3h-3z"/>
+        <path d="M180 15v14m-7-7h14M566 5v11m-5-6h10M731 106v14m-7-7h14" stroke="#fff3d9" stroke-width="3"/>
+        <circle cx="654" cy="58" r="35" fill="#ffdb89"/>
+        <use xlink:href="#e-cloud" x="53" y="63"/><use xlink:href="#e-cloud" transform="translate(595 88) scale(1.25)"/>
+        <path d="M515 33q7-6 14 1 4-10 15-9M544 54q7-6 14 1 5-8 15-9" fill="none" stroke="#cedaff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M0 240h50v-46h22v-12h13v12h23v-38h53v109h543v-84h17v-18h30v191H0Z" fill="#768cc1"/>
+        <rect y="300" width="752" height="180" fill="#adbfdd"/>
+        <rect y="300" width="752" height="180" fill="url(#e-lawn)"/>
+        <path d="M0 427H752M204 427V356M628 427V356" stroke="#dce7fe" stroke-width="34" fill="none"/>
+        <use xlink:href="#e-oak" transform="translate(48 280) scale(1.1)"/>
+        <use xlink:href="#e-oak" transform="translate(105 268) scale(.88)"/>
+        <use xlink:href="#e-oak" transform="translate(723 347) scale(1.2)"/>
+        <!-- A building cutaway. Both entrance paths lead to an upper corridor. -->
+        <rect x="138" y="102" width="544" height="270" rx="4" fill="#465e8f" opacity=".45"/>
+        <rect x="130" y="94" width="548" height="267" fill="url(#e-brick)" stroke="#734e63" stroke-width="3"/>
+        <path d="M118 99l37-45h492l42 45Z" fill="#384d8b" stroke="#213769" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M127 90h554" stroke="#6782bb" stroke-width="4"/>
+        <rect x="302" y="35" width="196" height="50" rx="6" fill="#ffe394" stroke="#1f3877" stroke-width="3"/>
+        <text class="mini" id="e-hall" x="400" y="66">ATLAS HALL</text>
+        <g fill="#fff2ce" stroke="#b0795e" stroke-width="2">
+          <rect x="144" y="114" width="521" height="108"/>
+          <rect x="144" y="239" width="521" height="105"/>
+        </g>
+        <use xlink:href="#e-window" x="256" y="127"/><use xlink:href="#e-window" x="316" y="127"/>
+        <use xlink:href="#e-window" x="527" y="127"/>
+        <rect x="400" y="119" width="96" height="62" rx="5" fill="#2b4c91"/>
+        <text x="448" y="145" fill="white" id="e-roomName">ROOM</text>
+        <text x="448" y="171" font-size="26" fill="#ffe59d">204</text>
+        <path d="M388 240v104h179V240" fill="#f0dba8" stroke="#b49162" stroke-width="3"/>
+        <use xlink:href="#e-window" x="419" y="253"/><use xlink:href="#e-window" x="494" y="253"/>
+        <path d="M439 321h70l-7 19h-56Z" fill="#b26543"/>
+        <path d="M472 324q-30-4-28-25 22 0 28 25-12-38 9-45 6 22-9 45 3-28 32-25-4 22-32 25Z" fill="#468664"/>
+        <g id="e-steps" class="disabled"><path d="M252 305h12v-15h12v-15h12v-16h12v-16h12v-16h12v-16h12v-16" fill="none" stroke="#607a71" stroke-width="6"/>
+          <path d="M252 282 321 193" stroke="#607a71" stroke-width="3"/>
+        </g>
+        <g id="e-west" class="off" transform="translate(204 194)"><use class="car" xlink:href="#e-lift"/><g class="fault"><rect x="-29" y="-65" width="58" height="48" rx="6" fill="#ac3b27"/><path d="M-12-53 12-29M-12-29 12-53" stroke="white" stroke-width="5" stroke-linecap="round"/></g></g>
+        <g id="e-east" transform="translate(628 194)"><use class="car" xlink:href="#e-lift"/><g class="fault"><rect x="-29" y="-65" width="58" height="48" rx="6" fill="#ac3b27"/><path d="M-12-53 12-29M-12-29 12-53" stroke="white" stroke-width="5" stroke-linecap="round"/></g></g>
+        <g transform="translate(60 142)"><rect width="64" height="38" rx="18" fill="#213e80"/><text fill="#fff" x="32" y="26" id="e-upper">L2</text></g>
+        <g transform="translate(60 268)"><rect width="64" height="38" rx="18" fill="#213e80"/><text fill="#fff" x="32" y="26" id="e-lower">L1</text></g>
+        <g fill="#586fa4" stroke="#213769" stroke-width="3"><path d="M181 361v-31h46v31Z"/><path d="M605 361v-31h46v31Z"/></g>
+        <path class="corridor" d="M86 427H628V194H204V427M204 308H251L336 194"/>
+        <path d="M86 427L204 427L628 427L628 360L628 308L628 194L448 194" class="mainPath cut"/><path d="M86 427L204 427L628 427L628 360L628 308L628 194L448 194" class="mainPath "/><path d="M86 427L204 427L628 427L628 360L628 308L628 194L448 194" class="mainPath dots"/>
+        <g fill="#fffcf0" stroke="#8c987e" stroke-width="2">
+          <rect x="235" y="368" width="142" height="34" rx="9"/><rect x="458" y="368" width="142" height="34" rx="9"/>
+        </g>
+        <text id="e-westName" x="306" y="392">West door</text><text id="e-eastName" x="529" y="392">East door</text>
+        <g transform="translate(12 314)">
+          <path d="M0 63h127" stroke="#426b59" stroke-width="5"/>
+          <path d="M43 6l20-15L83 6M47-10h32" stroke="#38594f" stroke-width="3" fill="none"/>
+          <rect x="6" y="6" width="114" height="53" rx="11" fill="#cf563b" stroke="#8c4b3b" stroke-width="3"/>
+          <rect x="11" y="14" width="104" height="18" rx="3" fill="#f7e5bd"/>
+          <path d="M32 14v18m21-18v18m21-18v18m21-18v18" stroke="#ad4e39" stroke-width="4"/>
+          <circle cx="28" cy="58" r="7" fill="#35483e"/><circle cx="98" cy="58" r="7" fill="#35483e"/>
+          <path d="M7 42h112" stroke="#ffdb8d" stroke-width="4"/>
+          <circle cx="111" cy="49" r="4" fill="#fff8dc"/>
+        </g>
+        <text id="e-station" x="80" y="404">Tram stop</text>
+      </g>
+    <rect width="752" y="480" height="86" fill="#1b3973"/>
+    <text x="25" y="535" fill="#f5f8ff">West lift closed</text>
+    <text x="723" y="535" text-anchor="end" fill="#ffb29d">09:54 → 10:02</text>
+  </g>
+</svg>

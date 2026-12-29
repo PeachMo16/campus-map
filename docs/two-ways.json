@@ -1,0 +1,25 @@
+{
+  "format": "seeya.indoor.v1",
+  "width": 60,
+  "aspect": 1.5,
+  "plan": null,
+  "start": 1,
+  "end": 6,
+  "stepFree": true,
+  "points": [
+    {"id":1, "label":"Lobby / 门厅", "x":0.1, "y":0.5},
+    {"id":2, "label":"Stairs L1 / 楼梯 1F", "x":0.34, "y":0.25},
+    {"id":3, "label":"Stairs L2 / 楼梯 2F", "x":0.66, "y":0.25},
+    {"id":4, "label":"Lift L1 / 电梯 1F", "x":0.34, "y":0.75},
+    {"id":5, "label":"Lift L2 / 电梯 2F", "x":0.66, "y":0.75},
+    {"id":6, "label":"Studio / 教室", "x":0.9, "y":0.5}
+  ],
+  "links": [
+    {"from":1, "to":2, "kind":"level", "metres":10, "closed":false},
+    {"from":2, "to":3, "kind":"stairs", "metres":null, "closed":false},
+    {"from":3, "to":6, "kind":"level", "metres":15, "closed":false},
+    {"from":1, "to":4, "kind":"ramp", "metres":20, "closed":false},
+    {"from":4, "to":5, "kind":"lift", "metres":null, "closed":false},
+    {"from":5, "to":6, "kind":"level", "metres":15, "closed":false}
+  ]
+}

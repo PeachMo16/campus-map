@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Seeya · 几点出发？</title>
+<style>
+:root{--sea:#086354;--ink:#142f2e;--line:#d1ded7;--muted:#4b6561;--paper:#fffef8;--warn:#994012;--pad:clamp(15px,3vw,26px)}
+*{box-sizing:border-box}
+body{background:#eff3ea;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif;margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main,header,footer{max-width:965px;padding:0 clamp(12px,3vw,26px);margin:auto}
+main{display:grid;grid-template-columns:1.22fr 1fr;gap:16px;align-items:start}
+header,footer,.row,.bar,.two{display:flex;align-items:center;gap:10px}
+header,footer,.bar{justify-content:space-between;flex-wrap:wrap}
+header,footer{padding-block:18px}
+header strong{font-size:19px;letter-spacing:-.5px}
+@media(max-width:450px){header strong span{display:none}}
+header em{font-family:Georgia,serif;font-size:24px;color:var(--sea)}
+p,h1,h2,h3,ol,ul{margin:0}ol,ul{padding-left:22px}
+li{padding:4px 0}
+h1{font-size:clamp(25px,3vw,32px);letter-spacing:-.8px;line-height:1.3}
+h2,summary{font-size:17px;line-height:1.4;font-weight:670}
+h3{font-size:15px}
+small,.quiet,footer,#source,#persist{color:var(--muted);font-size:14px}
+#source{max-width:100%;font-weight:650;background:#f6eacf;color:#684913;padding:2px 8px;border-radius:6px}
+#suggest{color:var(--sea)}#suggest.warn,.warn{color:var(--warn)}
+a{color:var(--sea);text-underline-offset:3px}
+button,a,input,select,textarea,summary{touch-action:manipulation}
+button,input,select,textarea{font:inherit;max-width:100%;min-width:0;border:1px solid #afc4b9;border-radius:9px;color:var(--ink);background:white;padding:7px 10px;min-height:43px}
+input,select,textarea{display:block;width:100%}
+input[type="time"]{appearance:none;text-align:center;min-width:0}
+input[type="checkbox"]{accent-color:var(--sea);width:20px;min-height:20px;height:20px;margin:0;flex-shrink:0}
+label{font-size:14px;font-weight:560}
+label input,label select,label textarea{font-size:16px;font-weight:450;margin-top:4px}
+label.row{min-height:36px;font-size:16px}
+button,summary,.row:has(input[type="checkbox"]),select{cursor:pointer}
+button{background:#f9fcf8;font-weight:600;font-size:15px}
+button:hover{border-color:var(--sea);background:#edf7f1}
+button.primary,button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+button.primary:hover{background:#064c41}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #bf6917;outline-offset:3px}
+details>summary{padding:14px var(--pad)}
+details>summary:hover{color:var(--sea)}
+details>div{padding:0 var(--pad) 18px}
+.card,details{background:var(--paper);border:1px solid var(--line);border-radius:17px;min-width:0}
+.card{padding:var(--pad)}
+.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0}
+.stack.tight{gap:7px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.three button{padding:7px 2px;line-height:1.3;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px}
+.three b{font:650 clamp(17px,3vw,22px)/1.1 var(--display);letter-spacing:.02em}
+.three b.long{font:inherit}
+#focusRow{display:flex;align-items:center;gap:8px}
+#focusLabel{flex:none}
+#edge{flex:1;width:0;margin:0}
+#sourceRow{gap:6px}
+#sourceRow:has(#sample:not([hidden])) #course{flex-basis:100%}
+#sample{font:inherit;font-size:14px;font-weight:650;color:var(--sea);padding:3px 5px;min-height:34px;border-color:transparent;background:transparent;text-underline-offset:3px;text-decoration:underline}
+#legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 15px;font-size:14px;font-weight:580;margin-top:7px}
+#legend span{display:inline-flex;align-items:center;gap:6px}
+#walked::before,#ahead::before{content:"";width:20px;border-top:4px dashed #a14e14}
+#ahead::before{border-top:4px solid var(--sea)}
+#closure{color:var(--warn)}
+#closure::before{content:"×";display:grid;place-items:center;font-weight:700;color:white;width:17px;height:17px;border-radius:100%;line-height:1;background:#992c15}
+@media(max-width:365px){.three button span{font-size:13px}#legend{gap:4px 10px}#focusLabel{max-width:45%}}
+.row{flex-wrap:wrap}
+.rule{border-top:1px solid var(--line);padding-top:12px}
+.accent{padding:10px 12px;background:#e6f1e9;border-radius:10px;font-size:15px}
+#paths{display:block;width:100%;height:auto;max-height:330px;background:#edf1e9;border-radius:12px}
+#paths text{font-family:system-ui,"PingFang SC",sans-serif;font-weight:640;fill:var(--ink);paint-order:stroke;stroke:#fbfcf8;stroke-width:3px;stroke-linejoin:round}
+.crumb{font-size:15px;letter-spacing:.15px;font-weight:630}
+#graph{position:relative;margin:0}
+#routeLine{font-weight:580}
+#risks,#records,#legs{max-height:315px;overflow-y:auto}
+#risks li,#records li{border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:6px}
+#risks button{text-align:left;font-size:14px;padding:6px 8px}
+.clock{font-size:27px;font-weight:670;letter-spacing:1px}
+[hidden]{display:none!important}
+#msg{pointer-events:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;background:#173532;color:white;border-radius:12px;box-shadow:0 8px 28px #23352833;padding:11px 16px;z-index:2}
+@media(max-width:735px){main{grid-template-columns:minmax(0,1fr);gap:12px}header{padding-block:11px}.card{padding-block:15px}.three button{font-size:14px}#paths{max-height:230px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .14s ease}}
+#drawingDialog{padding:0;border:0;max-width:100vw;max-height:100vh;width:min(100vw,1200px);height:96vh;height:96dvh;background:#f5f8ff;color:var(--ink);border-radius:15px;overflow:hidden}
+#drawingDialog[open]{display:flex;flex-direction:column}
+#drawingDialog::backdrop{background:#102f2c88}
+#editorLoading{padding:8px 14px}
+#drawingFrame{width:100%;flex:1;min-height:0;border:0;display:block}
+body:has(#drawingDialog[open]){overflow:hidden}
+@media(max-width:735px){#drawingDialog{height:100vh;height:100dvh;max-height:100dvh;border-radius:0}}
+</style>
+</head>
+<body>
+<header><strong><em>Seeya</em><span>　几点出发？</span></strong><div class="row"><a href="../index.html" data-home hidden>四个项目</a><a id="language" hreflang="en" href="?lang=en">English</a></div></header>
+<main>
+<div class="stack">
+<section class="card stack" aria-labelledby="suggest">
+  <div class="bar" id="sourceRow"><span id="source"></span><button id="sample" hidden></button><span class="crumb" id="course"></span></div>
+  <div class="stack tight" aria-live="polite" aria-atomic="true">
+    <h1 id="suggest" tabindex="-1"></h1>
+    <p id="outcome"></p>
+  </div>
+  <figure id="graph"><svg id="paths" xmlns="http://www.w3.org/2000/svg" aria-label="路线示意图" role="img"></svg>
+    <figcaption id="legend" hidden><span id="closure"></span><span id="walked">已走</span><span id="ahead">接下来</span></figcaption>
+  </figure>
+  <p id="routeLine"></p>
+  <button id="undoMap" hidden>恢复换图前的路线</button>
+  <div class="stack tight" id="simulate">
+    <label id="focusRow"><span id="focusLabel">模拟封路</span><select id="edge"></select></label>
+    <div class="three" role="group" aria-label="不同情况下最晚几点出发">
+      <button id="normal"><span>正常通行</span><b></b></button><button id="early"><span>出发前知道</span><b></b></button><button id="late"><span>走到才知道</span><b></b></button>
+    </div>
+    <p class="accent" id="contingency"></p>
+  </div>
+  <p id="blocked" class="warn" hidden></p>
+  <div class="bar"><button id="accept" class="primary">改出发时间</button><button id="edit">改路线或时间</button></div>
+</section>
+<details id="steps"><summary>每一段怎么走</summary><div class="stack"><ol id="legs"></ol><p class="quiet" id="totals"></p></div></details>
+<details id="weak"><summary>哪段路最关键？</summary><div class="stack">
+<p id="critical"></p><p class="quiet">按当前路线逐段试封一次，列出要原路折返的代价。点路段，在上方试走。</p><ol id="risks"></ol>
+</div></details>
+</div>
+<div class="stack">
+<section class="card stack" id="settings" aria-labelledby="setTitle">
+<div class="bar"><h2 id="setTitle">这节课</h2><button id="swap">对调起终点</button></div>
+<div class="split">
+<label>从哪儿走<select id="from"></select></label><label>去哪儿<select id="to"></select></label>
+<label>准备出发<input id="leave" type="time" required></label><label><span id="bellLabel">上课时间</span><input id="bell" type="time" required></label>
+</div>
+<div class="bar">
+<label class="row"><input type="checkbox" id="stepFree">只走无台阶路线</label>
+<label class="row">提前到<select id="buffer" style="width:auto;margin:0"><option value="0">0 分钟</option><option value="2">2 分钟</option><option value="5">5 分钟</option><option value="10">10 分钟</option><option value="15">15 分钟</option></select></label>
+</div>
+<div id="lifts" class="row rule"><label class="row"><input type="checkbox" id="west">西梯停运</label><label class="row"><input type="checkbox" id="east">东梯停运</label></div>
+<p class="quiet" id="comparison" hidden></p>
+<button id="snapshot">记下这次结果，稍后对比</button>
+<p id="persist"></p>
+</section>
+<button id="myMap" hidden>用自己的地图</button>
+<details id="plans"><summary>用自己的地图</summary><div class="stack">
+<p><a href="editor.html?lang=zh" id="editor" target="_blank" rel="noopener">路线编辑器</a>　<span id="drawTip">画好后点「用这张图」，回到这里继续。</span></p>
+<p id="draftNote" class="quiet" hidden></p>
+<label>打开地图或计划<input type="file" id="load" accept="application/json,.json"></label>
+<p id="fileStatus" role="status"></p>
+<div class="row"><button id="download">导出当前计划</button></div>
+<p class="quiet">换图会替换当前路线和对比结果。要留底可先导出，文件包含平面图及备注。试走记录单独导出。</p>
+</div></details>
+<details id="closures"><summary>标记已知的封路</summary><div class="stack">
+<p class="quiet">勾选后，出发时就会避开这些路。恢复通行时取消勾选。</p>
+<div id="obstacles" style="max-height:280px;overflow:auto"></div>
+</div></details>
+<details id="memo"><summary id="memoTitle">记下还没解决的事</summary><div class="stack">
+<label>下次打开时继续查看<textarea id="note" maxlength="500" rows="3" placeholder="例如，问清东门晚上几点锁。"></textarea></label>
+<p class="quiet">自动保存在这台设备的浏览器中。</p></div></details>
+<details id="trial"><summary id="trialTitle">实际走一次，记下用时</summary><div class="stack">
+  <p class="quiet">选好起终点，出发时点开始。走到教室后点完成，回想途中走错和求助的次数。只记录你手动确认的结果。</p>
+  <p id="trialName"></p>
+  <div class="bar"><output id="elapsed" class="clock">00:00</output><button id="timer" class="primary">开始计时</button><button id="cancel" hidden>取消这次</button></div>
+  <div id="review" hidden class="stack">
+    <div class="split"><label>走错几次<input id="errors" type="number" min="0" max="999" inputmode="numeric" required value="0"></label><label>求助几次<input id="helps" type="number" min="0" max="999" inputmode="numeric" required value="0"></label></div>
+    <label>结果<select id="finish"><option>到达</option><option>中途停下</option></select></label>
+    <label>哪里不清楚？<textarea rows="2" id="feedback" maxlength="500"></textarea></label>
+    <button id="record" class="primary">保存这次试走</button>
+  </div>
+  <p class="quiet" id="savedTrials"></p><ol id="records"></ol>
+  <button id="exportTrials">导出试走记录（JSON）</button>
+</div></details>
+<details><summary>时间怎么算？</summary><div class="stack">
+<p>出发和上课按同一天算。步速每秒 1 米，电梯每段另加 75 秒，楼梯 20 秒。总用时向上取整到分钟，再扣除你想提前到的时间。</p>
+<p>只走无台阶路线时会避开楼梯和未核实路段。双向通行、封路、坡道和距离按图上标注计算，实际通行请核实。电梯停运为手动设置，无实时数据。</p>
+<p>蓝绿色线是接下来要走的路线。橙色虚线是已经走过的路。叉号代表封路。</p>
+</div></details>
+</div>
+</main>
+<footer><span>离线可用 · 地图和试走记录留在本机</span><a href="https://seeyamap.com/">去真实校园地图 ↗</a></footer>
+<dialog id="drawingDialog" aria-label="路线编辑器">
+  <div id="editorLoading" class="bar"><span id="drawState" role="status"></span><button id="leaveEditor">回到我的路线</button></div>
+  <iframe title="路线编辑器" id="drawingFrame" sandbox="allow-scripts allow-downloads"></iframe>
+</dialog>
+<div id="msg" role="status" hidden></div>
+<script>
+'use strict';
+/* APP */
+</script>
+</body>
+</html>
