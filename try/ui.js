@@ -69,6 +69,11 @@ const prefer=risks=>risks.find(r=>r.leg.kind==='lift') || risks[0];
 let test,focus,route,schedule,brief;
 function mapUI(){
   const m=plan.map;
+  // Keep an imported plan's identity, but don't merge drawings or raw files
+  // with identical names. No floor plan image is needed in the walk history.
+  if(!plan.demo && !plan.walkMap){
+    plan.walkMap=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  }
   for (const sel of ['from','to']) {
     $(sel).replaceChildren(...m.points.map(p=>new Option(displayPoint(p),p.id)));
   }
@@ -318,7 +323,7 @@ $('load').onchange=async e=>{
       const map=readMap(data);
       if(map.points.length<2) throw Error();
       map.start??=map.points[0].id;map.end??=map.points.at(-1).id;
-      next={...plan,demo:false,source:f.name.slice(0,100),map,edge:-1,mode:'normal',previous:null};
+      next={...plan,demo:false,walkMap:null,source:f.name.slice(0,100),map,edge:-1,mode:'normal',previous:null};
     }
     if(next.map.plan){
       const img=new Image();img.src=next.map.plan;await img.decode();
@@ -351,12 +356,65 @@ $('myMap').onclick=()=>{
   $('editor').focus({preventScroll:true});
   $('plans').scrollIntoView({block:'center'});
 };
+function elapsedSeconds(){
+  return run?Math.max(0,Math.round(((run.stop??Date.now())-run.start)/1000)):0;
+}
 function timeTrial(){
-  const seconds=run?Math.max(0,Math.round(((run.stop??Date.now())-run.start)/1000)):0;
+  const seconds=elapsedSeconds();
   set('elapsed',String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'));
+}
+function renderWalkStats(stats){
+  $('walkStats').hidden=!stats;
+  $('useWalk').hidden=true;
+  if(!stats)return;
+  const {walks,arrivals,median,errors,helps}=stats;
+  set('observed',tr('同一路线实走 '+walks+' 次，走完 '+arrivals+' 次',
+    'Walks on this route '+walks+' · Completed '+arrivals));
+  set('walkCounts',tr('中途停下 '+(walks-arrivals)+' 次 · 走错 '+errors+' 次 · 求助 '+helps+' 次',
+    'Stopped early '+(walks-arrivals)+' · Wrong turns '+errors+' · Requests for help '+helps));
+  if(median===null){
+    set('walkAdvice',tr('走完一次后再比较用时。','Complete a walk to compare times.'));
+    return;
+  }
+  const elapsed=duration(Math.round(median));
+  const comparison=arrivals===1?tr('这一次走完用了 ','One completed walk took '):tr('走完用时中位数 ','Median time to finish ');
+  const delta=Math.round(median)-Math.round(route.seconds);
+  const difference=delta===0?tr('，与预计相同。',', as estimated.'):
+    delta>0?tr('，比预计多 '+duration(delta)+'。',', '+duration(delta)+' over the estimate.'):
+    tr('，比预计少 '+duration(-delta)+'。',', '+duration(-delta)+' under the estimate.');
+  // Round the total just once. Keep the user's early-arrival buffer, and
+  // never recommend leaving later on the strength of a faster walk.
+  const by=target()-Math.ceil(median/60);
+  let advice=comparison+elapsed+difference;
+  if(by<latest(route)){
+    advice+=tr('按这个用时，最晚 '+clockText(by)+' 出发。',' At that pace, leave by '+clockText(by)+'.');
+    if(by>=0 && by<plan.leave){
+      $('useWalk').hidden=false;
+      set('useWalk',tr('改为 '+clockText(by)+' 出发','Move departure to '+clockText(by)));
+      $('useWalk').onclick=()=>{plan.leave=by;update();notify(tr('已提前出发时间。','Departure moved earlier.'));};
+    }
+  }
+  set('walkAdvice',advice);
+}
+function walkRecord(t){
+  const type=t.inPerson?tr('实走','In person'):t.demo || t.inPerson===false?tr('练习','Practice'):tr('未确认','Unconfirmed');
+  const finish=t.arrived==null?t.finish:t.arrived?tr('到达','Arrived'):tr('中途停下','Stopped early');
+  return el('li',type+' · '+new Date(t.start).toLocaleDateString(tr('zh-CN','en-CA'))+' · '+
+    t.source+' · '+t.trip+' · '+finish+tr('，',', ')+duration(t.seconds)+
+    tr('（预计 ',' (expected ')+duration(Math.round(t.predicted))+tr('），走错 ', '), wrong turns · ')+
+    t.errors+tr(' 次，求助 ',', requests for help · ')+t.helps+tr(' 次。','. ')+t.feedback);
 }
 function renderTrial(){
   const stopped=run?.stop!=null;
+  const key=run?run.key:walkKey(plan,route);
+  const stats=run?null:walkSummary(trials,key);
+  const practice=!key && (!!run || route?.legs.length);
+  const tooShort=stopped && !elapsedSeconds();
+  $('confirmWalk').hidden=!stopped || !key || tooShort;
+  set('trialHint',tooShort?tr('计时为零，只能保存为练习。','Zero time can only be saved as practice.'):
+    practice?tr('这次只记为练习。要统计实走，请用自己的地图并选择「正常通行」。','Practice only. Use your own map and select “Open” to count a walk.'):
+    tr('出发时开始计时，停下时点完成。保存前勾选实走才计入统计，记录只留在本机。','Start when you leave. Stop when you finish. Only walks you confirm count. Records stay on this device.'));
+  renderWalkStats(stats);
   $('trial').hidden=!!parked&&!run;
   $('review').hidden=!stopped;
   $('cancel').hidden=!run;
@@ -364,26 +422,31 @@ function renderTrial(){
   $('timer').disabled=!run && (!route || !route.legs.length);
   set('timer',run?tr('完成计时',"Stop timer"):tr('开始计时',"Start timer"));
   set('trialName',run?tr('本次 · ',"This walk \u00b7 ")+run.source+' · '+run.trip:!route || !route.legs.length?tr('请先选好能走的路线。',"Choose a walkable route first."):sourceName()+' · '+endpoints()+tr('，预计 ',", expected ")+duration(Math.round(route.seconds)));
-  set('trialTitle',tr('实际走一次，记下用时',"Time a real walk")+(run?(stopped?tr('（待确认）'," (review)"):tr('（计时中）'," (running)")):''));
+  set('trialTitle',(practice?tr('练习计时','Practice timer'):tr('试走计时','Walk timer'))+
+    (run?(stopped?tr('（待确认）',' (review)'):tr('（计时中）',' (running)')):
+      stats?tr(' · 已实走 '+stats.walks+' 次',' · In person '+stats.walks):''));
   set('savedTrials',tr('共 ',"Total \u00b7 ")+trials.length+tr(' 次试走。'," walks. ")+(trialOK?'':tr('浏览器未保存最新记录，请立即导出。',"Unable to save. Please export now.")));
   $('exportTrials').disabled=!trials.length;
-  $('records').replaceChildren(...trials.slice(-10).reverse().map(t=>el('li',new Date(t.start).toLocaleDateString(tr('zh-CN','en-CA'))+' · '+t.source+' · '+t.trip+' · '+t.finish+tr('，',", ")+duration(t.seconds)+tr('（预计 '," (expected ")+duration(Math.round(t.predicted))+tr('），走错 ',"), wrong turns \u00b7 ")+t.errors+tr(' 次，求助 ',", requests for help \u00b7 ")+t.helps+tr(' 次。',". ")+t.feedback)));
+  $('records').replaceChildren(...trials.slice(-10).reverse().map(walkRecord));
   timeTrial();
 }
 $('timer').onclick=()=>{
   if(!run){
-    run={start:Date.now(),trip:endpoints(),source:sourceName(),demo:plan.demo,brief,predicted:route.seconds,stepFree:plan.map.stepFree,path:route.nodes.map(nameOf)};
+    $('inPerson').checked=false;
+    run={start:Date.now(),key:walkKey(plan,route),trip:endpoints(),source:sourceName(),demo:plan.demo,brief,predicted:route.seconds,stepFree:plan.map.stepFree,path:route.nodes.map(nameOf)};
   }else run.stop=Date.now();
   if(!localSave('timer',run))notify(tr('浏览器无法保存计时，试走中请勿关闭页面。',"Timer cannot be saved. Keep this page open."));
   renderTrial();
 };
 function resetTrial(){
-  run=null;localSave('timer',null);$('feedback').value='';$('errors').value=0;$('helps').value=0;$('finish').selectedIndex=0;renderTrial();
+  run=null;localSave('timer',null);$('inPerson').checked=false;$('feedback').value='';$('errors').value=0;$('helps').value=0;$('finish').selectedIndex=0;renderTrial();
 }
 $('cancel').onclick=resetTrial;
 $('record').onclick=()=>{
   if(!run || !run.stop || !$('errors').reportValidity() || !$('helps').reportValidity())return;
-  trials.push({...run,seconds:Math.max(0,Math.round((run.stop-run.start)/1000)),errors:+$('errors').value,helps:+$('helps').value,finish:$('finish').value,feedback:$('feedback').value});
+  const seconds=elapsedSeconds();
+  const inPerson=!!run.key && !run.demo && seconds>0 && $('inPerson').checked;
+  trials.push({...run,seconds,inPerson,arrived:$('finish').selectedIndex===0,errors:+$('errors').value,helps:+$('helps').value,finish:$('finish').value,feedback:$('feedback').value});
   trialOK=localSave('walks',trials);resetTrial();notify(trialOK?tr('已保存本次试走。',"Walk saved."):tr('请导出试走记录。',"Export your walks."));
 };
 $('exportTrials').onclick=()=>saveFile('seeya-walks.json',{format:'seeya.walks.v1',walks:trials});

@@ -75,6 +75,32 @@ export function validatePlan(obj) {
   const demo=obj.demo===true && JSON.stringify({...map,start:1,end:12,stepFree:true,links:map.links.map(l=>({...l,closed:false}))})===JSON.stringify(readMap(campus()));
   const previous=obj.previous;
   return {map,edge,mode,leave,bell,buffer,demo,source:obj.source.slice(0,100),note:obj.note.slice(0,500),
+    walkMap:!demo && typeof obj.walkMap==='string' && /^[0-9a-f]{32}$/.test(obj.walkMap)?obj.walkMap:null,
     previous:previous && typeof previous.brief==='string' && typeof previous.at==='string'
       ? {brief:previous.brief.slice(0,600),at:previous.at.slice(0,90)} : null};
+}
+
+// A route is fixed when the timer starts. A class time, language or buffer change
+// doesn't change the route. Practice runs and simulated closures get no key.
+export function walkKey(plan,route){
+  if(plan.demo || plan.mode!=='normal' || !plan.walkMap || !route?.legs.length)return null;
+  return JSON.stringify([plan.walkMap,plan.map.stepFree,
+    plan.map.links.flatMap((link,i)=>link.closed?[i]:[]),
+    route.legs.map(leg=>[leg.from,leg.to,leg.kind,leg.seconds])]);
+}
+
+export function walkSummary(walks,key){
+  if(!key)return null;
+  const entries=walks.filter(w=>w?.key===key && w.inPerson===true && w.demo===false &&
+    typeof w.arrived==='boolean' && Number.isSafeInteger(w.seconds) && w.seconds>0 &&
+    [w.errors,w.helps].every(n=>Number.isInteger(n) && n>=0 && n<=999));
+  if(!entries.length)return null;
+  // A stopped walk can reveal confusing directions, but it has no arrival time.
+  const durations=entries.filter(w=>w.arrived).map(w=>w.seconds).sort((a,b)=>a-b);
+  const middle=Math.floor(durations.length/2);
+  const median=!durations.length?null:durations.length%2?durations[middle]:
+    (durations[middle-1]+durations[middle])/2;
+  return {walks:entries.length,arrivals:durations.length,median,
+    errors:entries.reduce((sum,w)=>sum+w.errors,0),
+    helps:entries.reduce((sum,w)=>sum+w.helps,0)};
 }

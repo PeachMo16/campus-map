@@ -42,6 +42,7 @@ In **Use your own map**, choose **Route editor**. To start with a saved map, dow
 4. Choose **Start** and **End**. **Step-free only** excludes stairs and unverified links. Closed links are always excluded. Results depend on your marks. Verify gradients, door widths and lift access on site.
 5. Choose **Save JSON** to keep a copy before refreshing or closing the tab. The saved file includes your image unless you uncheck **Include the image in JSON**. Replacing the image preserves relative point positions.
 6. Choose **Use this map** to try your route with the current class time. **Export plan** saves a copy with the map and notes. Export walk records separately.
+7. Open **Walk timer** on your own route. After timing a walk, check **I walked this route in person** to include it. Compare the estimate with completed walks and optionally move your departure earlier. Practice and simulated closures stay out of these statistics. Walks stay in this browser.
 
 Each drawing supports 300 points and 800 bidirectional links. Images can be up to 6 MiB and 24 megapixels with an aspect ratio from 1:10 to 10:1.
 
@@ -107,6 +108,7 @@ node --test tests/*.test.mjs try/test.mjs
 3. 画自己的路线时，导入底图并填写整张图的实际宽度。沿走廊点选，点「结束连线」后再选已有点画分支。交叉的线只有共用点位才相通。
 4. 点路段可标注坡道、电梯、楼梯、未核实或封闭状态，也可填写实测长度。多层图纸可并排放在一张图上，用楼梯或电梯连接。选择起终点后查看蓝线和分段用时。结果取决于标注，坡度、门宽和电梯状态需现场核实。
 5. 刷新或关闭网页前点「保存 JSON」。默认会把原图一起保存，取消勾选可只导出路网。点「用这张图」就能按原来的上课时间试走。计划和实地试走记录可分别导出。
+6. 用自己的地图打开「试走计时」。结束时勾选实走，就能比较实际和预计用时，必要时提前出发。虚构校园和模拟封路只记为练习。记录留在本机。
 
 [原版演示](https://peachmo16.github.io/PeachMo16/#route)也可下载 [route.html](docs/route.html) 离线打开，点右上角「中文」。
 

@@ -73,7 +73,7 @@ window.addEventListener('message',async event=>{
         Math.abs(map.aspect-image.naturalWidth/image.naturalHeight)>0.00001)throw Error('Invalid plan');
     }
     if(turn!==session.turn || !modal.open)return;
-    const next={...plan,map,demo:false,source:tr('我画的地图','My drawing'),edge:-1,mode:'normal',previous:null};
+    const next={...plan,map,demo:false,walkMap:null,source:tr('我画的地图','My drawing'),edge:-1,mode:'normal',previous:null};
     replacePlan(next);
     set('fileStatus',tr('已打开画好的地图。','Drawing loaded.'));
     $('draftNote').hidden=true;

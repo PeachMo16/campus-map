@@ -153,14 +153,21 @@ body:has(#drawingDialog[open]){overflow:hidden}
 <details id="memo"><summary id="memoTitle">记下还没解决的事</summary><div class="stack">
 <label>下次打开时继续查看<textarea id="note" maxlength="500" rows="3" placeholder="例如，问清东门晚上几点锁。"></textarea></label>
 <p class="quiet">自动保存在这台设备的浏览器中。</p></div></details>
-<details id="trial"><summary id="trialTitle">实际走一次，记下用时</summary><div class="stack">
-  <p class="quiet">选好起终点，出发时点开始。走到教室后点完成，回想途中走错和求助的次数。只记录你手动确认的结果。</p>
+<details id="trial"><summary id="trialTitle">试走计时</summary><div class="stack">
+  <p class="quiet" id="trialHint"></p>
   <p id="trialName"></p>
+  <div id="walkStats" class="accent stack tight" aria-live="polite" hidden>
+    <strong id="observed"></strong>
+    <p id="walkCounts"></p>
+    <p id="walkAdvice"></p>
+    <button id="useWalk" hidden></button>
+  </div>
   <div class="bar"><output id="elapsed" class="clock">00:00</output><button id="timer" class="primary">开始计时</button><button id="cancel" hidden>取消这次</button></div>
   <div id="review" hidden class="stack">
     <div class="split"><label>走错几次<input id="errors" type="number" min="0" max="999" inputmode="numeric" required value="0"></label><label>求助几次<input id="helps" type="number" min="0" max="999" inputmode="numeric" required value="0"></label></div>
     <label>结果<select id="finish"><option>到达</option><option>中途停下</option></select></label>
     <label>哪里不清楚？<textarea rows="2" id="feedback" maxlength="500"></textarea></label>
+    <label id="confirmWalk" class="row" hidden><input id="inPerson" type="checkbox">我实际走了这条路，计入统计</label>
     <button id="record" class="primary">保存这次试走</button>
   </div>
   <p class="quiet" id="savedTrials"></p><ol id="records"></ol>

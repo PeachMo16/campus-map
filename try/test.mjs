@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {campus,stressTest,timeOf,readMinutes,planClock,defaultPlan,validatePlan} from './planner.mjs';
+import {campus,stressTest,timeOf,readMinutes,planClock,defaultPlan,validatePlan,walkKey,walkSummary} from './planner.mjs';
 import {findPath,readMap} from '../lib/indoor.mjs';
 const demo=campus();
 test('Matches original fictional route, including reverse walk',()=>{
@@ -50,4 +50,33 @@ test('Round once, distinguish previous and next day, support editor JSON',()=>{
  assert.equal(validatePlan(plan).demo,true);
  assert.throws(()=>validatePlan({...plan,mode:'wrong'}));
  assert.throws(()=>validatePlan({...plan,edge:500}));
+});
+test('Walking history follows a plan and its exact route, not a file name or departure time',()=>{
+ const map=readMap(readFileSync(new URL('../docs/two-ways.json',import.meta.url),'utf8'));
+ const plan={...defaultPlan(),map,edge:-1,demo:false,source:'route.json',walkMap:'a'.repeat(32)};
+ const route=findPath(map),key=walkKey(plan,route);
+ assert.ok(key);
+ assert.equal(walkKey(validatePlan({...plan,buffer:5,leave:400,bell:500}),route),key);
+ assert.notEqual(walkKey({...plan,walkMap:'b'.repeat(32)},route),key);
+ assert.notEqual(walkKey(plan,findPath(map,{from:6,to:1})),key);
+ assert.notEqual(walkKey({...plan,map:{...map,stepFree:false}},route),key);
+ map.links[0].closed=true;
+ assert.notEqual(walkKey(plan,route),key);
+ assert.equal(walkKey({...plan,mode:'early'},route),null);
+ assert.equal(walkKey({...plan,mode:'late'},route),null);
+ assert.equal(walkKey({...plan,demo:true},route),null);
+ assert.equal(walkKey(plan,null),null);
+ assert.equal(walkKey(plan,findPath(map,{from:1,to:1})),null);
+});
+test('Only confirmed walks count, and only arrivals inform the median',()=>{
+ const a={key:'a',demo:false,inPerson:true,arrived:true,seconds:61,errors:1,helps:0};
+ const stopped={...a,seconds:12,errors:3,helps:2,arrived:false};
+ const ignored=[null,{...a,key:'b'},{...a,demo:true},{...a,inPerson:false},
+  {...a,seconds:0},{...a,helps:-1},{...a,arrived:undefined},{finish:'Arrived',seconds:45}];
+ assert.equal(walkSummary(ignored,'a'),null);
+ assert.equal(walkSummary([a],null),null);
+ assert.deepEqual(walkSummary([stopped],'a'),{walks:1,arrivals:0,median:null,errors:3,helps:2});
+ assert.deepEqual(walkSummary([...ignored,a,stopped,{...a,seconds:180}],'a'),
+  {walks:3,arrivals:2,median:120.5,errors:5,helps:2});
+ assert.equal(walkSummary([a,{...a,seconds:3600},{...a,seconds:62}],'a').median,62);
 });
